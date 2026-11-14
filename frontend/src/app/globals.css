@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0d1117;
+  --color-panel: #161b22;
+  --color-panel-2: #1a1a2e;
+  --color-line: #30363d;
+  --color-muted: #8b949e;
+  --color-fg: #e6edf3;
+  --color-up: #3fb950;
+  --color-down: #f85149;
+  --color-accent: #ecad0a;
+  --color-primary: #209dd7;
+  --color-submit: #753991;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  overflow-x: hidden;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Price flash: class is applied for one tick, then removed; the transition fades it. */
+.flash-up {
+  background-color: rgb(63 185 80 / 0.35);
+}
+.flash-down {
+  background-color: rgb(248 81 73 / 0.35);
+}
+.price-cell {
+  transition: background-color 500ms ease-out;
+}
+.price-cell.flash-up,
+.price-cell.flash-down {
+  transition: none;
+}

@@ -29,22 +29,28 @@ Copy `.env.example` to `.env`:
 
 ## Run
 
-Available now (market data only):
+Requires Docker. Copy `.env.example` to `.env` first.
 
 ```bash
-cd backend
-uv sync --extra dev
-uv run pytest
-uv run market_data_demo.py
+scripts/start_mac.sh            # macOS/Linux
+scripts\start_windows.ps1       # Windows PowerShell
+# flags: --build / -Build (rebuild image), --open / -Open (open browser)
 ```
 
-Planned, once the app is built:
+The scripts use `docker`, or `podman` automatically when `docker` is not on PATH.
 
-```bash
-scripts/start_mac.sh     # or scripts\start_windows.ps1
-# flags: --build, --open (PowerShell: -Build, -Open)
-# open http://localhost:8000
-```
+Then open http://localhost:8000 (the port is published on loopback only; `127.0.0.1` is the reliable form on Podman, and `APP_PORT` overrides the host port). Stop with `scripts/stop_mac.sh` or `scripts\stop_windows.ps1`; data persists in the `finally-data` volume.
+
+## Development
+
+- Backend: `cd backend && uv sync --extra dev && uv run pytest`
+- Frontend:
+  ```bash
+  cd frontend && npm install && npm run dev   # http://localhost:3000; /api is proxied to localhost:8000 (run the backend)
+  npm test                                    # Vitest unit tests
+  npm run build                               # static export to frontend/out, served by FastAPI
+  ```
+- The image reads `DB_PATH` (`/app/db/finally.db`) and `STATIC_DIR` (`/app/static`); local runs use `db/finally.db`.
 
 ## Layout
 

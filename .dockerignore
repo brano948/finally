@@ -1,0 +1,16 @@
+.git
+.github
+.claude
+.sprite
+.env
+/db/
+/test/
+backend/tests/
+planning/
+**/node_modules
+**/.next
+**/out
+**/__pycache__
+**/.venv
+**/.pytest_cache
+**/.ruff_cache

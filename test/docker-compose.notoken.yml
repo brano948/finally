@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      context: ..
+    ports:
+      - "${NOTOKEN_PORT:-8001}:8000"
+    environment:
+      LLM_MOCK: "false"
+    volumes:
+      - finally-notoken-data:/app/db
+
+volumes:
+  finally-notoken-data:
