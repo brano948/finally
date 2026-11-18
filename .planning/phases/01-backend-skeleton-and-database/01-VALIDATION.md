@@ -59,9 +59,9 @@ Seeded from RESEARCH.md; the planner and executor refine task IDs and commands.
 
 ## Wave 0 Requirements
 
-- [ ] `backend/tests/api/test_health.py` — health, lifespan state, `DB_PATH`, startup log (extract from `test_api.py`)
-- [ ] `backend/tests/db/test_database.py` — extend: tables exist, restart row counts, UNIQUE (watchlist and positions), `user_id` defaults on all six tables, concurrent-writer lock test
-- [ ] `backend/tests/conftest.py` — autouse `delenv("MASSIVE_API_KEY")`; drop the `event_loop_policy` fixture
+- [x] `backend/tests/api/test_health.py` — health, lifespan state, `DB_PATH`, startup log (extract from `test_api.py`)
+- [x] `backend/tests/db/test_database.py` — extend: tables exist, restart row counts, UNIQUE (watchlist and positions), `user_id` defaults on all six tables, concurrent-writer lock test
+- [x] `backend/tests/conftest.py` — autouse `delenv("MASSIVE_API_KEY")`; drop the `event_loop_policy` fixture
 
 Framework install: none needed.
 

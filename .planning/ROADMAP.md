@@ -12,7 +12,7 @@ FinAlly is rebuilt from `planning/PLAN.md` on top of the existing, validated mar
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Backend Skeleton and Database** - FastAPI app on uv that creates and seeds SQLite at startup and reports healthy
+- [x] **Phase 1: Backend Skeleton and Database** - FastAPI app on uv that creates and seeds SQLite at startup and reports healthy (completed 2026-11-18)
 - [ ] **Phase 2: Portfolio, Trading and Snapshots** - Market-order trades, portfolio valuation, value history and the 30-second snapshot task
 - [ ] **Phase 3: Watchlist and Reset** - Add, remove and list watchlist tickers with price tracking, and one-call portfolio reset
 - [ ] **Phase 4: Live Price Stream** - `GET /api/stream/prices` SSE wired to the price cache for the watchlist and open positions
@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Starting with no `db/finally.db` creates the file with all six tables, one profile holding $10,000, and the ten default watchlist tickers; restarting against the same file leaves every row count unchanged
   3. The database itself rejects a second `watchlist` or `positions` row for the same `(user_id, ticker)`, and every table carries `user_id` defaulting to `"default"`
   4. `uv run --extra dev pytest` and `uv run --extra dev ruff check app/ tests/` pass, including a health route test, a fresh-database seed test, and the existing market data tests
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -122,7 +122,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Backend Skeleton and Database | 3/3 | In Progress | - |
+| 1. Backend Skeleton and Database | 3/3 | Complete    | 2026-11-18 |
 | 2. Portfolio, Trading and Snapshots | 0/TBD | Not started | - |
 | 3. Watchlist and Reset | 0/TBD | Not started | - |
 | 4. Live Price Stream | 0/TBD | Not started | - |
