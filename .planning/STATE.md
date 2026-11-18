@@ -23,7 +23,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-18)
 
 **Core value:** A user opens `http://localhost:8000` and immediately sees live-streaming prices, a $10k portfolio they can trade instantly, and an AI assistant that can execute trades through natural language, all from one container with no login.
-**Current focus:** Phase 01 — Backend Skeleton and Database
+**Current focus:** Phase 02 — Portfolio, Trading and Snapshots
 
 ## Current Position
 
@@ -83,6 +83,7 @@ None yet.
 
 ### Blockers/Concerns
 
+- [Phase 2] Inside a `db.write()` block, `db.query()` returns pre-transaction data; read through the `conn` that `write()` yields
 - [Phase 6] The real LLM gateway path has never run (token was expired, 401). A valid `ANTHROPIC_AUTH_TOKEN` is needed to verify Phase 6 success criterion 4; the first `/api/chat` increment must also test native structured output support
 - [Phase 7] Podman port forwarding to `localhost:8000` on Windows/WSL is unreliable; may need a documented workaround (DEPLOY-06)
 - [Repo] An untracked file named `NUL` at the repo root is a Windows reserved name and can break `git add -A`; delete it (`rm ./NUL` from Git Bash) or stage files by explicit path

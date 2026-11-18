@@ -13,13 +13,14 @@ A user opens `http://localhost:8000` and immediately sees live-streaming prices,
 ### Validated
 
 - ✓ Market data layer: `MarketDataSource` interface, GBM simulator (correlated moves, random events, ~500ms ticks), Massive REST poller, shared `PriceCache`, SSE stream helpers. Existing, committed and tested (`backend/app/market/`, `planning/MARKET_DATA_SUMMARY.md`)
+- ✓ Backend skeleton: FastAPI app, lifespan that creates and seeds SQLite, `GET /api/health`, uv project, pytest — Phase 1
+- ✓ SQLite schema (six tables, `user_id` default on all) with a single write lock and a separate WAL read connection — Phase 1
 
 ### Active
 
 Rebuilt from scratch per `planning/PLAN.md`. That document is the authoritative spec.
 
-- [ ] Backend skeleton: FastAPI app, lifespan that creates and seeds SQLite (`db/finally.db`), `GET /api/health`, uv project, pytest
-- [ ] SQLite schema (users_profile, watchlist, positions, trades, portfolio_snapshots, chat_messages) with a `user_id` default, a single write lock, and one transaction per trade
+- [ ] One transaction per trade (the write lock and schema are in place; the trade service is Phase 2)
 - [ ] Portfolio service and endpoints: trade (market orders, weighted avg cost, no shorting, 4-decimal quantity), portfolio summary, 24h history, reset
 - [ ] Watchlist endpoints: list with prices, add, remove (positions keep streaming after removal)
 - [ ] `GET /api/stream/prices` SSE wired to the price cache, covering the watchlist and open positions
@@ -64,6 +65,8 @@ Rebuilt from scratch per `planning/PLAN.md`. That document is the authoritative 
 | Static Next.js export served by FastAPI | Single origin, single port | — Pending |
 | LLM auto-executes trades without confirmation | Fake money; demonstrates agentic AI | — Pending |
 | Structured-output fallback chain | Gateway support unverified | — Pending |
+| `user_id` on all six tables, including `users_profile` | Future multi-user without migration (Phase 1 D1; PLAN.md section 7 lags) | ✓ Good |
+| One write connection plus a separate WAL reader | Reads never see uncommitted writes (review WR-02) | ✓ Good |
 
 ## Evolution
 
@@ -83,4 +86,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-18 after initialization*
+*Last updated: 2026-11-18 after Phase 1*
