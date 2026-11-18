@@ -1,0 +1,83 @@
+---
+gsd_state_version: '1.0'
+status: planning
+progress:
+  total_phases: 7
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+---
+
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-11-18)
+
+**Core value:** A user opens `http://localhost:8000` and immediately sees live-streaming prices, a $10k portfolio they can trade instantly, and an AI assistant that can execute trades through natural language, all from one container with no login.
+**Current focus:** Phase 1 - Backend Skeleton and Database
+
+## Current Position
+
+Phase: 1 of 7 (Backend Skeleton and Database)
+Plan: 0 of TBD in current phase
+Status: Ready to plan
+Last activity: 2026-11-18 - Roadmap and requirements created (82 v1 requirements, 7 phases)
+
+Progress: [░░░░░░░░░░] 0%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 0
+- Average duration: - min
+- Total execution time: 0.0 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
+
+**Recent Trend:**
+- Last 5 plans: -
+- Trend: -
+
+*Updated after each plan completion*
+
+## Accumulated Context
+
+### Decisions
+
+Decisions are logged in PROJECT.md Key Decisions table.
+Recent decisions affecting current work:
+
+- Roadmap: 7 phases follow PLAN.md section 11a one-to-one (above the standard 4-6 band, by instruction); the frontend phase is the largest and is planned as several plans, one panel at a time
+- Roadmap: market data layer is Validated and not mapped to any phase; Phase 4 only wires the existing SSE router
+- Roadmap: error codes `invalid_request`, `market_unavailable` (502) and `chat_unavailable` (503) extend the 7 codes in PLAN.md; the frontend must handle them
+
+### Pending Todos
+
+None yet.
+
+### Blockers/Concerns
+
+- [Phase 6] The real LLM gateway path has never run (token was expired, 401). A valid `ANTHROPIC_AUTH_TOKEN` is needed to verify Phase 6 success criterion 4; the first `/api/chat` increment must also test native structured output support
+- [Phase 7] Podman port forwarding to `localhost:8000` on Windows/WSL is unreliable; may need a documented workaround (DEPLOY-06)
+- [Repo] An untracked file named `NUL` at the repo root is a Windows reserved name and can break `git add -A`; delete it (`rm ./NUL` from Git Bash) or stage files by explicit path
+- [All] An uncommitted prior implementation sits in the working tree; consult it but do not assume it is correct (`.planning/codebase/`)
+
+## Deferred Items
+
+Items acknowledged and deferred at milestone close, most recent first:
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| v2 | HIST-01: prune portfolio snapshots older than 24 hours | Deferred | 2026-11-18 | v1 |
+
+## Session Continuity
+
+Last session: 2026-11-18
+Stopped at: Roadmap created; ready to run `/gsd-plan-phase 1`
+Resume file: None
