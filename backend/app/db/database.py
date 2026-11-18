@@ -32,7 +32,7 @@ class Database:
     def __init__(self, path: Path | str):
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        self.conn = sqlite3.connect(path, check_same_thread=False, autocommit=True)
         self.conn.row_factory = sqlite3.Row
         self._lock = asyncio.Lock()
 
@@ -45,12 +45,17 @@ class Database:
     def seed(self) -> None:
         """Insert the default profile and the ten default watchlist tickers."""
         self.conn.execute("BEGIN")
-        self.conn.execute(
-            "INSERT INTO users_profile (id, cash_balance, created_at) VALUES (?, ?, ?)",
-            (DEFAULT_USER, STARTING_CASH, now()),
-        )
-        self.seed_watchlist()
-        self.conn.execute("COMMIT")
+        try:
+            self.conn.execute(
+                "INSERT INTO users_profile (id, cash_balance, created_at) VALUES (?, ?, ?)",
+                (DEFAULT_USER, STARTING_CASH, now()),
+            )
+            self.seed_watchlist()
+        except BaseException:
+            self.conn.execute("ROLLBACK")
+            raise
+        else:
+            self.conn.execute("COMMIT")
 
     def seed_watchlist(self) -> None:
         """Insert the default tickers (caller owns the transaction)."""

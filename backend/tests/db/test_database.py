@@ -26,6 +26,14 @@ def db(tmp_path):
     database.close()
 
 
+@pytest.fixture
+def fresh_db(tmp_path):
+    """A Database on a new file, without init."""
+    database = Database(tmp_path / "fresh.db")
+    yield database
+    database.close()
+
+
 def counts(database) -> dict[str, int]:
     """Row count of each of the six tables."""
     return {t: len(database.query(f"SELECT * FROM {t}")) for t in TABLES}
@@ -142,6 +150,33 @@ async def test_concurrent_writers_serialise(db):
 
     await asyncio.gather(*(bump() for _ in range(20)))
     assert db.query_one("SELECT cash_balance FROM users_profile")["cash_balance"] == 10020.0
+
+
+def test_user_id_defaults_on_all_six_tables(db):
+    """Every table has a user_id column that is NOT NULL with default 'default'."""
+    for table in TABLES:
+        columns = {r["name"]: r for r in db.query(f"PRAGMA table_info({table})")}
+        assert "user_id" in columns, table
+        assert columns["user_id"]["notnull"] == 1, table
+        assert columns["user_id"]["dflt_value"] == "'default'", table
+
+
+def test_failed_seed_rolls_back_and_next_init_recovers(fresh_db, monkeypatch):
+    """A seed that fails part-way leaves no open transaction and no rows."""
+
+    def boom():
+        raise RuntimeError("seed failed")
+
+    with monkeypatch.context() as m:
+        m.setattr(fresh_db, "seed_watchlist", boom)
+        with pytest.raises(RuntimeError):
+            fresh_db.init()
+        assert not fresh_db.conn.in_transaction
+        assert len(fresh_db.query("SELECT * FROM users_profile")) == 0
+
+    fresh_db.init()
+    assert len(fresh_db.query("SELECT * FROM users_profile")) == 1
+    assert len(fresh_db.query("SELECT * FROM watchlist")) == 10
 
 
 def test_init_seeds_empty_tables(db):
