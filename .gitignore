@@ -205,3 +205,13 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# FinAlly local data
+db/*.db
+db/*.db-*
+backend/static/
+test/test-results/
+test/playwright-report/
+
+# Phase 2-6 code and pre-trim originals moved out of the Phase 1 tree
+prior-impl/
