@@ -3,9 +3,7 @@
 import pytest
 
 
-@pytest.fixture
-def event_loop_policy():
-    """Use the default event loop policy for all async tests."""
-    import asyncio
-
-    return asyncio.DefaultEventLoopPolicy()
+@pytest.fixture(autouse=True)
+def no_massive_key(monkeypatch):
+    """Clear MASSIVE_API_KEY so a developer .env cannot select the Massive source."""
+    monkeypatch.delenv("MASSIVE_API_KEY", raising=False)
