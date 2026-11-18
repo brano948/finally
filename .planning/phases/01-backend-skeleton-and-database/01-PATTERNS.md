@@ -47,11 +47,13 @@ from app.services.tracking import wanted_tickers
 logging.basicConfig(level=logging.INFO)
 ```
 
-**Lifespan** (current lines 22-34 minus snapshot task, plus try/finally per RESEARCH Pattern 1):
+**Lifespan** (decision D2: the lifespan creates the cache and the source, per FOUND-04; try/finally per RESEARCH Pattern 1):
 ```python
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Init the database and start market data; always stop and close on exit."""
+    """Create the cache and source, open the database, start market data; always stop and close on exit."""
+    app.state.cache = PriceCache()
+    app.state.source = create_market_data_source(app.state.cache)
     db = Database(db_path())
     db.init()
     app.state.db = db
@@ -63,12 +65,10 @@ async def lifespan(app: FastAPI):
         db.close()
 ```
 
-**App factory** (current lines 42-53, trimmed):
+**App factory** (trimmed; creates no cache and no source, the lifespan owns both):
 ```python
 def create_app() -> FastAPI:
     app = FastAPI(title="FinAlly", lifespan=lifespan)
-    app.state.cache = PriceCache()
-    app.state.source = create_market_data_source(app.state.cache)
     app.include_router(health.router)
     return app
 
@@ -115,7 +115,7 @@ self.conn.execute("COMMIT")
 4. Write lock pattern to keep unchanged (DB-05, lines 70-81): `asyncio.Lock` + `BEGIN` / `yield` / `ROLLBACK` on `BaseException` / `COMMIT`.
 5. Parameterised queries only (`?` placeholders), as in `query` / `query_one` (lines 62-68).
 
-**schema.sql**: `users_profile` (lines 1-5) is the spec conflict. Resolution per RESEARCH Q2 (confirm with user): `id TEXT PRIMARY KEY DEFAULT 'default'`. Other five tables already follow the pattern to copy for any new column:
+**schema.sql**: `users_profile` (lines 1-5) gets a `user_id` column alongside `id` (decision D1, user-confirmed; RESEARCH Open Questions Q2). `id` stays the primary key with no default change. Copy the pattern the other five tables already use:
 ```sql
 user_id TEXT NOT NULL DEFAULT 'default',
 ...
@@ -189,17 +189,23 @@ def test_lifespan_creates_db_and_tracks_tickers(client, tmp_path):
     assert (tmp_path / "test.db").exists()
     assert len(client.app.state.source.get_tickers()) == 10
 
+def test_lifespan_creates_cache_and_source(client):
+    assert isinstance(client.app.state.cache, PriceCache)
+    assert len(client.app.state.cache) == 10
+
 def test_startup_log_names_simulator(tmp_path, monkeypatch, caplog):
     monkeypatch.setenv("DB_PATH", str(tmp_path / "t.db"))
     with caplog.at_level("INFO"), TestClient(create_app()):
         pass
     assert "GBM simulator" in caplog.text
 ```
-Massive-log variant: set `MASSIVE_API_KEY` to a dummy and assert on `create_app()` log text only (factory logs "Market data source: Massive API ..."); do not enter the lifespan with the dummy key.
+Massive-log variant (decision D2): set `MASSIVE_API_KEY` to a dummy, call `create_market_data_source(PriceCache())` directly and assert the log text contains "Massive API" and does not contain the dummy key. Do not enter the lifespan with the dummy key, because the Massive source polls the network on start.
+
+Failed-start variant: monkeypatch `app.main.create_market_data_source` to return a fake source whose `start` raises, then enter `TestClient` and assert the error re-raises and `app.state.db` is closed (the lifespan builds the source, so the patch must target the name `app.main` imports).
 
 ### `tests/db/test_database.py` (extend)
 
-**Analog:** itself. Reuse the `db` fixture (lines 8-13) and the async test style (line 29, `asyncio_mode = "auto"`, no decorator). Add the tests from RESEARCH "Code Examples": `test_creates_all_tables`, `test_restart_keeps_every_row_count` (reopen same file), `test_database_rejects_duplicate_watchlist_ticker` and positions equivalent (`pytest.raises(sqlite3.IntegrityError)`), `test_user_id_defaults` (`PRAGMA table_info`, `dflt_value == "'default'"`), plus a concurrent-writers test using `asyncio.gather` over `db.write()`.
+**Analog:** itself. Reuse the `db` fixture (lines 8-13) and the async test style (line 29, `asyncio_mode = "auto"`, no decorator). Add the tests from RESEARCH "Code Examples": `test_creates_all_tables`, `test_restart_keeps_every_row_count` (reopen same file), `test_database_rejects_duplicate_watchlist_ticker` and positions equivalent (`pytest.raises(sqlite3.IntegrityError)`), `test_user_id_defaults_on_all_six_tables` (`PRAGMA table_info` over all six tables, `dflt_value == "'default'"`, `notnull == 1`), plus a concurrent-writers test using `asyncio.gather` over `db.write()` and a failed-seed rollback test.
 
 ## Shared Patterns
 

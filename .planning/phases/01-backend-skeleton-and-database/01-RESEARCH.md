@@ -33,7 +33,7 @@ No CONTEXT.md exists for this phase. The user chose to plan from research and re
 | DB-01 | Create missing tables at startup, no migration step | `schema.sql` with `CREATE TABLE IF NOT EXISTS` run through `executescript`; correct |
 | DB-02 | Seed one profile (10000.0) and ten watchlist tickers on an empty DB | `Database.seed()`; correct, tested |
 | DB-03 | Restart does not re-seed or duplicate | Guard is "profile row exists"; verified (10 rows after a second `init()`) |
-| DB-04 | `user_id` column defaulting to `"default"` on every table; UNIQUE (user_id, ticker) on watchlist and positions; `DEFAULT_USER` constant | UNIQUE verified at the DB level. GAP: `users_profile` has no `user_id` column (see Spec Conflict) |
+| DB-04 | `user_id` column defaulting to `"default"` on every table; UNIQUE (user_id, ticker) on watchlist and positions; `DEFAULT_USER` constant | UNIQUE verified at the DB level. Gap closed by decision D1: `users_profile` gains `user_id` NOT NULL DEFAULT 'default' alongside `id`, so all six tables carry it (Open Questions Q2) |
 | DB-05 | All writes go through one write lock on the shared connection | `Database.write()` (asyncio.Lock + one transaction) exists; seed/init bypass it (acceptable at startup) |
 | TEST-01 | `pytest` and `ruff check app/ tests/` pass; health test and fresh-DB seed test exist | Both commands pass today (214 passed, "All checks passed!"); health and seed tests exist but are thin against the success criteria |
 </phase_requirements>
@@ -44,7 +44,7 @@ An earlier implementation sits untracked in the working tree. The Phase 1 slice 
 
 The earlier code is not a clean Phase 1 starting point for three reasons. (1) `main.py` imports and wires Phase 2-6 code (`routes.portfolio/watchlist/chat`, `services/snapshots`, `llm/`, the static-frontend mount), so the app only works as a whole and Phase 1 cannot be committed or reviewed as a slice. (2) There are real gaps against the Phase 1 success criteria: `users_profile` has no `user_id` column, nothing tests the UNIQUE constraints, the `user_id` defaults or the startup log, and the lifespan has no `try/finally`. (3) Several small code-quality items (legacy sqlite transaction mode, `seed()` leaves a transaction open on error, `anthropic` in Phase 1 dependencies).
 
-**Primary recommendation:** Rebuild Phase 1 as a thin slice. Keep `config.py` (trimmed), `app/db/` (minor hardening), `routes/health.py` and `services/tracking.py::wanted_tickers`. Rewrite `main.py` to health plus lifespan only. Move the Phase 2-6 code out of `app/` and `tests/` before closing Phase 1. Add the missing constraint, default, log and restart tests. Resolve the `users_profile.user_id` spec conflict first.
+**Primary recommendation:** Rebuild Phase 1 as a thin slice. Keep `config.py` (trimmed), `app/db/` (minor hardening), `routes/health.py` and `services/tracking.py::wanted_tickers`. Rewrite `main.py` to health plus lifespan only. Move the Phase 2-6 code out of `app/` and `tests/` before closing Phase 1. Add the missing constraint, default, log and restart tests. Resolve the `users_profile.user_id` spec conflict first: decision D1 adds `user_id` to `users_profile` (Open Questions Q2).
 
 ## Architectural Responsibility Map
 
@@ -113,11 +113,11 @@ app.config import  --> load_dotenv(<repo>/.env)   (local runs only; real env var
         |
         v
 create_app()
-  |-- PriceCache()                      (in memory)
-  |-- create_market_data_source(cache)  (reads MASSIVE_API_KEY, LOGS the chosen source)
   |-- include_router(health)            GET /api/health -> {"status": "ok"}
         |
         v  ASGI lifespan startup
+app.state.cache = PriceCache()          (in memory)
+app.state.source = create_market_data_source(app.state.cache)   (reads MASSIVE_API_KEY, LOGS the chosen source)
 Database(db_path()).init()
   |-- mkdir parent, sqlite3.connect
   |-- executescript(schema.sql)         CREATE TABLE IF NOT EXISTS x6
@@ -159,7 +159,9 @@ backend/
 ```python
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Init the database and start market data; always stop and close on exit."""
+    """Create the cache and source, open the database, start market data; always stop and close on exit."""
+    app.state.cache = PriceCache()
+    app.state.source = create_market_data_source(app.state.cache)
     db = Database(db_path())
     db.init()
     app.state.db = db
@@ -219,7 +221,7 @@ All paths are under `C:/!Data/260720_CURSOR/projects/finally/backend/`. "Phase" 
 Other repo state relevant to Phase 1: `.gitignore` already ignores `.env` (`.gitignore:138`), `db/*.db` (`.gitignore:210`) and `backend/.coverage` (`.gitignore:43`); `.env.example` is tracked; `db/.gitkeep` exists but is untracked (it must be committed by explicit path); there is no `.python-version`.
 
 ### Verified behaviour (this session)
-- Tests: `uv run --extra dev pytest -q` -> `214 passed` (also with `-W default`: no warnings printed). Ruff: `All checks passed!`. `uv lock --check` -> `Resolved 48 packages` (lock is consistent with `pyproject.toml`).
+- Tests: `uv run --extra dev pytest -q` -> `214 passed` (also with `-W default`: no warnings printed). Measured split at HEAD: 188 market + 3 database + 23 API (13 in test_api.py, 8 in test_chat.py, 2 in test_stream.py), from `pytest --collect-only`. Ruff: `All checks passed!`. `uv lock --check` -> `Resolved 48 packages` (lock is consistent with `pyproject.toml`).
 - Health: `curl -i http://127.0.0.1:8765/api/health` -> `HTTP/1.1 200 OK`, body `{"status":"ok"}`.
 - Startup log (verbatim): `INFO:app.market.factory:Market data source: GBM simulator`, `INFO:app.market.simulator:Simulator started with 10 tickers`. The log comes from `app/market/factory.py:41-47` (`logger.info("Market data source: GBM simulator")` and the Massive line `"Market data source: Massive API (poll every %.1fs)"`). The key itself is never logged by the factory.
 - Python in use: `uv run python --version` -> `Python 3.13.0`. `uv python find 3.12` -> `No interpreter found for Python 3.12`; `uv python list 3.12` shows `cpython-3.12.14-windows-x86_64-none <download available>`.
@@ -229,11 +231,11 @@ Other repo state relevant to Phase 1: `.gitignore` already ignores `.env` (`.git
 
 ## Gaps and fixes (what a plan should change)
 
-1. **Spec conflict: `users_profile` has no `user_id`.** REQUIREMENTS DB-04 and ROADMAP success criterion 3 say every table has `user_id` defaulting to `"default"`. PLAN.md section 7 says "All tables include a `user_id` column" yet defines `users_profile` with `id TEXT PRIMARY KEY (default: "default")` and no `user_id`. The current schema (`schema.sql:1-5`) is `CREATE TABLE IF NOT EXISTS users_profile ( id TEXT PRIMARY KEY, cash_balance REAL NOT NULL DEFAULT 10000.0, created_at TEXT NOT NULL );`: `id` has no default and there is no `user_id`. Read literally the criterion fails for this table. Recommended resolution (needs user confirmation, see Q2): treat `users_profile.id` as that table's user key, add `DEFAULT 'default'` to it, keep the column set per PLAN.md section 7, and assert in tests that the five other tables have `user_id` default `'default'` and `users_profile.id` defaults to `'default'`. Adding a redundant `user_id` column to `users_profile` is the alternative if the user wants the literal reading.
-2. **No tests for the success criteria that matter most.** Add: (a) all six tables exist; (b) row counts of all six tables identical across a second `init()` (and across a reopened file); (c) inserting a duplicate `(user_id, ticker)` into `watchlist` and `positions` raises `sqlite3.IntegrityError`; (d) `user_id` default via `PRAGMA table_info` (`dflt_value` is the string `'default'` with quotes); (e) startup log names the source via `caplog` for both sources (`MASSIVE_API_KEY` unset -> `GBM simulator`; set to a dummy -> `Massive`, without starting a real poller if possible, or just assert on `create_app()` log text); (f) the lifespan sets `app.state.db` and the source is tracking the ten tickers (`client.app.state.source.get_tickers()`); (g) health returns exactly `{"status": "ok"}` with 200.
+1. **Spec conflict: `users_profile` has no `user_id`. RESOLVED by decision D1 (user-confirmed).** REQUIREMENTS DB-04 and ROADMAP success criterion 3 say every table has `user_id` defaulting to `"default"`. PLAN.md section 7 defines `users_profile` with `id TEXT PRIMARY KEY` and no `user_id`. The user chose the literal reading: `users_profile` gains `user_id TEXT NOT NULL DEFAULT 'default'` next to `id`, which stays the primary key. Plan 01-02 Task 3 makes this change, and its test `test_user_id_defaults_on_all_six_tables` checks all six tables. The earlier idea of treating `users_profile.id` as the user key is dropped.
+2. **No tests for the success criteria that matter most.** Add: (a) all six tables exist; (b) row counts of all six tables identical across a second `init()` (and across a reopened file); (c) inserting a duplicate `(user_id, ticker)` into `watchlist` and `positions` raises `sqlite3.IntegrityError`; (d) `user_id` default via `PRAGMA table_info` (`dflt_value` is the string `'default'` with quotes); (e) startup log names the source via `caplog` for both sources (`MASSIVE_API_KEY` unset -> `GBM simulator` through the lifespan; set to a dummy -> `Massive` by calling `create_market_data_source` directly, never entering the lifespan, because starting the Massive source polls the network); (f) the lifespan sets `app.state.db` and the source is tracking the ten tickers (`client.app.state.source.get_tickers()`); (g) health returns exactly `{"status": "ok"}` with 200.
 3. **`seed()` leaves a transaction open on failure** (`BEGIN`, two statements, `COMMIT` with no rollback path). Simplest fix: let `init()` use the same transaction helper the writes use, or wrap in `try/except: ROLLBACK; raise`.
 4. **Lifespan has no `try/finally`.** If `source.start` raises, `db.close()` never runs. See Pattern 1. The current lifespan also reads `app.state.source` twice and starts a snapshot task that is Phase 2.
-5. **Legacy sqlite transaction mode.** Optional: switch to `autocommit=True` (Pattern 2).
+5. **Legacy sqlite transaction mode.** Switch to `autocommit=True` (Pattern 2); adopted in Plan 01-02 Task 3.
 6. **Misleading docstring** in `routes/health.py` ("Liveness probe for Docker"); project uses Podman. Cosmetic.
 7. **`anthropic` dependency** is Phase 6; remove it now.
 8. **Python 3.12 not pinned.** FOUND-01 says Python 3.12 and the container will be 3.12, but the dev machine runs 3.13.0 and `requires-python = ">=3.12"` allows it. A `.python-version` file of `3.12` makes `uv run` pick 3.12 (uv downloads 3.12.14 once). See Q4.
@@ -288,8 +290,8 @@ def test_database_rejects_duplicate_watchlist_ticker(db):
         db.conn.execute("INSERT INTO watchlist (id, ticker, added_at) VALUES ('x', 'AAPL', 't')")
 
 
-def test_user_id_defaults(db):
-    for table in TABLES[1:]:
+def test_user_id_defaults_on_all_six_tables(db):
+    for table in TABLES:
         cols = {r["name"]: r["dflt_value"] for r in db.query(f"PRAGMA table_info({table})")}
         assert cols["user_id"] == "'default'"
 ```
@@ -322,16 +324,13 @@ def test_startup_log_names_simulator(tmp_path, monkeypatch, caplog):
 | A4 | The `massive` client does not log the API key in its own log lines (header-based auth) | Security Domain | Key leak in logs; confirm with a one-off log inspection when `MASSIVE_API_KEY` is set |
 | A5 | `ruff` default rule set (`E,F,I,N,W`) is sufficient for TEST-01 | Validation | None |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **What happens to the Phase 2-6 code from the earlier attempt?**
-   - What we know: PROJECT.md says rebuild everything except market data; ROADMAP says "may consult it but must not assume it is correct". The prior code already passes 214 tests, so it is a useful reference.
-   - What's unclear: whether the user wants it kept for reference or discarded.
-   - Recommendation: a first task moves `errors.py`, `services/{portfolio,pricing,snapshots,watchlist,chat,tickers}.py`, `routes/{portfolio,watchlist,chat}.py`, `llm/`, `tests/api/{test_api,test_chat,test_stream}.py`, plus `frontend/`, `scripts/`, `Containerfile`, `test/e2e` etc. are left alone (outside backend, untouched by Phase 1) into an untracked, gitignored `prior-impl/` folder at the repo root (outside `app/` and `tests/`, so pytest/ruff ignore it). Later phases consult it. Do not delete irrecoverably (it is untracked and has no git history).
-2. **`users_profile.user_id` conflict (see Gaps 1).** Recommend `DEFAULT 'default'` on `users_profile.id` and document that `id` is that table's user key; ask the user to confirm because DB-04 and success criterion 3 read literally.
-3. **Upgrade the lock to the latest releases?** CLAUDE.md says to use latest APIs. The current lock is older (fastapi 0.128.7, starlette 0.52.1, pytest 9.0.2, ruff 0.15.0). Suggest an optional final task: `uv lock --upgrade`, `uv sync --extra dev`, re-run pytest and ruff, revert (`git checkout backend/uv.lock` after backing up) if anything breaks. Not required for any Phase 1 criterion.
-4. **Pin Python 3.12 locally?** See A1. If the user prefers not to download an interpreter, skip it; the container still pins 3.12.
-5. **What does "`uv run` starts the app" mean?** There is no `[project.scripts]` entry. The documented command is `cd backend && uv run uvicorn app.main:app --port 8000`. Recommend using that exactly in README; do not add a script entry (keep it simple).
+1. **What happens to the Phase 2-6 code from the earlier attempt? RESOLVED: move, do not delete.** Plan 01-01 Tasks 1 and 3 move `errors.py`, `services/{portfolio,pricing,snapshots,watchlist,chat,tickers}.py`, `routes/{portfolio,watchlist,chat}.py`, `llm/`, and `tests/api/{test_api,test_chat,test_stream}.py` into the gitignored `prior-impl/` folder at the repo root, with mirrored relative paths. The pre-trim originals of the four rewritten files are copied there too. Outside `backend/` (`frontend/`, `scripts/`, `Containerfile`, `test/`) nothing is touched in Phase 1.
+2. **`users_profile.user_id` conflict. RESOLVED (user-confirmed, decision D1):** add `user_id TEXT NOT NULL DEFAULT 'default'` to `users_profile`, alongside `id` as the primary key. All six tables then satisfy DB-04 literally. Implemented in Plan 01-02 Task 3, tested by `test_user_id_defaults_on_all_six_tables`.
+3. **Upgrade the lock to the latest releases? RESOLVED: out of scope for Phase 1.** No Phase 1 task runs `uv lock --upgrade`, `uv add` or `uv sync --upgrade`. The locked versions of fastapi, starlette, pytest, ruff and uvicorn must stay where they are, and Plan 01-02 Task 1 guards this. Any upgrade is a later, separately gated step.
+4. **Pin Python 3.12 locally? RESOLVED: pin it.** Plan 01-02 Task 1 creates `backend/.python-version` with `3.12`, so `uv run` uses 3.12 and downloads it once if needed.
+5. **What does "`uv run` starts the app" mean? RESOLVED: the documented command, no script entry.** The README documents `cd backend && uv run uvicorn app.main:app --port 8000` (Plan 01-03 Task 3). No `[project.scripts]` entry is added.
 
 ## Environment Availability
 
@@ -361,11 +360,11 @@ def test_startup_log_names_simulator(tmp_path, monkeypatch, caplog):
 | FOUND-01 | Lock consistent, deps resolve | smoke | `uv lock --check` | n/a (command) |
 | FOUND-02 | Health returns 200 `{"status": "ok"}` | integration | `uv run --extra dev pytest tests/api/test_health.py -q` | partly (test exists inside `tests/api/test_api.py`; extract) |
 | FOUND-03 | `DB_PATH` env controls the file; file created in a missing parent dir | integration | `pytest tests/api/test_health.py::test_db_created_at_db_path` | Wave 0 |
-| FOUND-04 | Lifespan starts the source tracking the ten tickers; log names the source | integration | `pytest tests/api/test_health.py::test_startup_log_names_simulator` | Wave 0 |
+| FOUND-04 | Lifespan creates the cache and source, starts the source tracking the ten tickers; log names the source | integration | `pytest tests/api/test_health.py::test_lifespan_creates_cache_and_source` and `::test_startup_log_names_simulator` | Wave 0 |
 | DB-01 | Six tables exist after init | unit | `pytest tests/db/test_database.py::test_creates_all_tables` | Wave 0 |
 | DB-02 | One profile at 10000.0, ten default tickers | unit | `pytest tests/db/test_database.py::test_seeds_profile_and_watchlist` | yes |
 | DB-03 | Second init and a reopened file leave all six row counts unchanged | unit | `pytest tests/db/test_database.py::test_restart_keeps_every_row_count` | partly (`test_init_is_idempotent` covers watchlist only) |
-| DB-04 | UNIQUE rejection on watchlist and positions; `user_id` defaults; `DEFAULT_USER` used | unit | `pytest tests/db/test_database.py -k "duplicate or defaults"` | Wave 0 |
+| DB-04 | UNIQUE rejection on watchlist and positions; `user_id` defaults on all six tables; `DEFAULT_USER` used | unit | `pytest tests/db/test_database.py -k "duplicate or defaults"` | Wave 0 |
 | DB-05 | `write()` serialises and rolls back | unit | `pytest tests/db/test_database.py::test_write_rolls_back_on_error` | yes (add a concurrent-writers test) |
 | TEST-01 | Suite and lint green | full | the full-suite command above | yes |
 
@@ -375,7 +374,7 @@ def test_startup_log_names_simulator(tmp_path, monkeypatch, caplog):
 
 ### Wave 0 Gaps
 - [ ] `tests/api/test_health.py`: health, lifespan state, `DB_PATH`, startup log (extract from `test_api.py`)
-- [ ] extend `tests/db/test_database.py`: tables exist, restart row counts, UNIQUE (watchlist and positions), `user_id` defaults, concurrent-writer lock test
+- [ ] extend `tests/db/test_database.py`: tables exist, restart row counts, UNIQUE (watchlist and positions), concurrent-writer lock test (Plan 01-02 Task 2); `user_id` defaults on all six tables and a failed-seed rollback test (Plan 01-02 Task 3)
 - [ ] `tests/conftest.py`: autouse `delenv("MASSIVE_API_KEY")`, drop the `event_loop_policy` fixture
 - Framework install: none needed
 

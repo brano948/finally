@@ -49,7 +49,7 @@ Seeded from RESEARCH.md; the planner and executor refine task IDs and commands.
 | 1-XX-XX | TBD | TBD | DB-01 | — | Six tables exist after init | unit | `pytest tests/db/test_database.py::test_creates_all_tables` | ❌ W0 | ⬜ pending |
 | 1-XX-XX | TBD | TBD | DB-02 | — | One profile at 10000.0, ten default tickers | unit | `pytest tests/db/test_database.py::test_seeds_profile_and_watchlist` | ✅ | ⬜ pending |
 | 1-XX-XX | TBD | TBD | DB-03 | — | Re-init and reopen leave all six row counts unchanged | unit | `pytest tests/db/test_database.py::test_restart_keeps_every_row_count` | ❌ W0 | ⬜ pending |
-| 1-XX-XX | TBD | TBD | DB-04 | — | UNIQUE rejection on watchlist and positions; `user_id` defaults | unit | `pytest tests/db/test_database.py -k "duplicate or defaults"` | ❌ W0 | ⬜ pending |
+| 1-XX-XX | TBD | TBD | DB-04 | — | UNIQUE rejection on watchlist and positions; `user_id` defaults on all six tables | unit | `pytest tests/db/test_database.py -k "duplicate or defaults"` | ❌ W0 | ⬜ pending |
 | 1-XX-XX | TBD | TBD | DB-05 | — | `write()` serialises and rolls back | unit | `pytest tests/db/test_database.py::test_write_rolls_back_on_error` | ✅ | ⬜ pending |
 | 1-XX-XX | TBD | TBD | TEST-01 | — | Suite and lint green | full | full suite command above | ✅ | ⬜ pending |
 
@@ -60,7 +60,7 @@ Seeded from RESEARCH.md; the planner and executor refine task IDs and commands.
 ## Wave 0 Requirements
 
 - [ ] `backend/tests/api/test_health.py` — health, lifespan state, `DB_PATH`, startup log (extract from `test_api.py`)
-- [ ] `backend/tests/db/test_database.py` — extend: tables exist, restart row counts, UNIQUE (watchlist and positions), `user_id` defaults, concurrent-writer lock test
+- [ ] `backend/tests/db/test_database.py` — extend: tables exist, restart row counts, UNIQUE (watchlist and positions), `user_id` defaults on all six tables, concurrent-writer lock test
 - [ ] `backend/tests/conftest.py` — autouse `delenv("MASSIVE_API_KEY")`; drop the `event_loop_policy` fixture
 
 Framework install: none needed.

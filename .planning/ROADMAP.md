@@ -34,8 +34,13 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
+**Wave 1**
 - [ ] 01-01-PLAN.md - Trim the brownfield app to health and lifespan, move Phase 2-6 code to prior-impl/, extract the health test
-- [ ] 01-02-PLAN.md - Pin Python 3.12, drop the unused LLM SDK, add database tests, harden autocommit, seed rollback and the users_profile key default
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 01-02-PLAN.md - Pin Python 3.12, drop the unused LLM SDK, add database tests, harden autocommit, seed rollback and a user_id column on every table including users_profile
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-03-PLAN.md - Lifespan, startup log, DB_PATH, failed-start and Massive-key logging tests, backend README, final gate with a live uvicorn run
 
 ### Phase 2: Portfolio, Trading and Snapshots
