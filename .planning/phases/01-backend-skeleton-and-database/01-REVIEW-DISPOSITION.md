@@ -9,7 +9,7 @@ findings:
     title: "write() leaves the connection stuck in a transaction if COMMIT fails"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Reads on the shared connection see uncommitted data from an in-flight write() block"
   - id: IN-01
     severity: info
@@ -39,7 +39,7 @@ findings:
     severity: info
     disposition: open
     title: "Minor documentation and hygiene items"
-open: 8
+open: 7
 total: 9
 ---
 
@@ -48,7 +48,7 @@ total: 9
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
 | WR-01 | warning | fixed | commit fix(01) COMMIT moved into try; two regression tests |
-| WR-02 | warning | open | - |
+| WR-02 | warning | fixed | separate WAL read connection; regression test |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
