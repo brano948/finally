@@ -15,7 +15,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Foundation
 
-- [ ] **FOUND-01**: Backend is a `uv` project (`backend/pyproject.toml` with committed `uv.lock`) on Python 3.12; the app runs with `uv run` and dependencies are added with `uv add`
+- [x] **FOUND-01**: Backend is a `uv` project (`backend/pyproject.toml` with committed `uv.lock`) on Python 3.12; the app runs with `uv run` and dependencies are added with `uv add`
 - [x] **FOUND-02**: `GET /api/health` returns HTTP 200 with JSON body `{"status": "ok"}`
 - [x] **FOUND-03**: The SQLite path is configurable: `db/finally.db` for local runs, `/app/db/finally.db` in the container
 - [x] **FOUND-04**: The FastAPI lifespan creates the price cache and starts the market data source (Massive when `MASSIVE_API_KEY` is non-empty, simulator otherwise), tracking the watchlist tickers; the startup log names the active source
@@ -23,11 +23,11 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Database
 
-- [ ] **DB-01**: On startup the backend creates any missing tables (`users_profile`, `watchlist`, `positions`, `trades`, `portfolio_snapshots`, `chat_messages`) in the SQLite file, with no separate migration step
-- [ ] **DB-02**: On an empty database the backend seeds one `users_profile` row (`id="default"`, `cash_balance=10000.0`) and ten `watchlist` rows: AAPL, GOOGL, MSFT, AMZN, TSLA, NVDA, META, JPM, V, NFLX
-- [ ] **DB-03**: Restarting against an existing database does not re-seed or duplicate rows
-- [ ] **DB-04**: Every table has a `user_id` column defaulting to `"default"`; `watchlist` and `positions` have UNIQUE `(user_id, ticker)`; code reads the user only through the `DEFAULT_USER` constant
-- [ ] **DB-05**: All writes go through one write lock on the shared SQLite connection
+- [x] **DB-01**: On startup the backend creates any missing tables (`users_profile`, `watchlist`, `positions`, `trades`, `portfolio_snapshots`, `chat_messages`) in the SQLite file, with no separate migration step
+- [x] **DB-02**: On an empty database the backend seeds one `users_profile` row (`id="default"`, `cash_balance=10000.0`) and ten `watchlist` rows: AAPL, GOOGL, MSFT, AMZN, TSLA, NVDA, META, JPM, V, NFLX
+- [x] **DB-03**: Restarting against an existing database does not re-seed or duplicate rows
+- [x] **DB-04**: Every table has a `user_id` column defaulting to `"default"`; `watchlist` and `positions` have UNIQUE `(user_id, ticker)`; code reads the user only through the `DEFAULT_USER` constant
+- [x] **DB-05**: All writes go through one write lock on the shared SQLite connection
 
 ### Error Contract
 
@@ -165,16 +165,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | Phase 1 | Pending |
+| FOUND-01 | Phase 1 | Complete |
 | FOUND-02 | Phase 1 | Complete |
 | FOUND-03 | Phase 1 | Complete |
 | FOUND-04 | Phase 1 | Complete |
 | FOUND-05 | Phase 2 | Pending |
-| DB-01 | Phase 1 | Pending |
-| DB-02 | Phase 1 | Pending |
-| DB-03 | Phase 1 | Pending |
-| DB-04 | Phase 1 | Pending |
-| DB-05 | Phase 1 | Pending |
+| DB-01 | Phase 1 | Complete |
+| DB-02 | Phase 1 | Complete |
+| DB-03 | Phase 1 | Complete |
+| DB-04 | Phase 1 | Complete |
+| DB-05 | Phase 1 | Complete |
 | API-01 | Phase 2 | Pending |
 | API-02 | Phase 2 | Pending |
 | TRADE-01 | Phase 2 | Pending |

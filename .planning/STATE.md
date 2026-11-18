@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Backend Skeleton and Database
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-11-18T19:46:50.330Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-11-18T19:53:52.077Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 01 execution started
-state_head: ee3fa27722dcb8fef4a8940fc817d82ed833e489
+state_head: 6d205c5c35de07becb807ed9b3d72c2a2702711b
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 ## Current Position
 
 Phase: 01 (Backend Skeleton and Database) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 01 execution started
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 15 min | 3 tasks | 14 files |
+| Phase 01 P02 | 5min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,9 @@ Recent decisions affecting current work:
 - Roadmap: error codes `invalid_request`, `market_unavailable` (502) and `chat_unavailable` (503) extend the 7 codes in PLAN.md; the frontend must handle them
 - [Phase 01]: Lifespan (not create_app) creates PriceCache and market source per FOUND-04 as written (D2)
 - [Phase 01]: Phase 2-6 code moved, not deleted, into gitignored prior-impl/ with mirrored paths
+- [Phase 01]: Python 3.12 pinned via backend/.python-version; uv remove drops the unused anthropic SDK only
+- [Phase 01]: users_profile gains user_id NOT NULL DEFAULT 'default' (decision D1); all six tables carry it
+- [Phase 01]: sqlite3 autocommit=True with explicit BEGIN/COMMIT/ROLLBACK; seed rolls back on error
 
 ### Pending Todos
 
@@ -92,6 +96,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-18T19:46:50.285Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-11-18T19:53:52.033Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
