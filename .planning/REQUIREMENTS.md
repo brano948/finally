@@ -16,9 +16,9 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 ### Foundation
 
 - [ ] **FOUND-01**: Backend is a `uv` project (`backend/pyproject.toml` with committed `uv.lock`) on Python 3.12; the app runs with `uv run` and dependencies are added with `uv add`
-- [ ] **FOUND-02**: `GET /api/health` returns HTTP 200 with JSON body `{"status": "ok"}`
-- [ ] **FOUND-03**: The SQLite path is configurable: `db/finally.db` for local runs, `/app/db/finally.db` in the container
-- [ ] **FOUND-04**: The FastAPI lifespan creates the price cache and starts the market data source (Massive when `MASSIVE_API_KEY` is non-empty, simulator otherwise), tracking the watchlist tickers; the startup log names the active source
+- [x] **FOUND-02**: `GET /api/health` returns HTTP 200 with JSON body `{"status": "ok"}`
+- [x] **FOUND-03**: The SQLite path is configurable: `db/finally.db` for local runs, `/app/db/finally.db` in the container
+- [x] **FOUND-04**: The FastAPI lifespan creates the price cache and starts the market data source (Massive when `MASSIVE_API_KEY` is non-empty, simulator otherwise), tracking the watchlist tickers; the startup log names the active source
 - [ ] **FOUND-05**: On shutdown the snapshot task is cancelled and awaited before the market source stops and the database closes
 
 ### Database
@@ -166,9 +166,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | FOUND-01 | Phase 1 | Pending |
-| FOUND-02 | Phase 1 | Pending |
-| FOUND-03 | Phase 1 | Pending |
-| FOUND-04 | Phase 1 | Pending |
+| FOUND-02 | Phase 1 | Complete |
+| FOUND-03 | Phase 1 | Complete |
+| FOUND-04 | Phase 1 | Complete |
 | FOUND-05 | Phase 2 | Pending |
 | DB-01 | Phase 1 | Pending |
 | DB-02 | Phase 1 | Pending |
