@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "write() leaves the connection stuck in a transaction if COMMIT fails"
   - id: WR-02
     severity: warning
@@ -39,7 +39,7 @@ findings:
     severity: info
     disposition: open
     title: "Minor documentation and hygiene items"
-open: 9
+open: 8
 total: 9
 ---
 
@@ -47,7 +47,7 @@ total: 9
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | commit fix(01) COMMIT moved into try; two regression tests |
 | WR-02 | warning | open | - |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
