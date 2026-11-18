@@ -51,11 +51,15 @@ class Database:
                 (DEFAULT_USER, STARTING_CASH, now()),
             )
             self.seed_watchlist()
-        except BaseException:
-            self.conn.execute("ROLLBACK")
-            raise
-        else:
             self.conn.execute("COMMIT")
+        except BaseException:
+            self.rollback()
+            raise
+
+    def rollback(self) -> None:
+        """Roll back the open transaction, if SQLite has not already done so."""
+        if self.conn.in_transaction:
+            self.conn.execute("ROLLBACK")
 
     def seed_watchlist(self) -> None:
         """Insert the default tickers (caller owns the transaction)."""
@@ -79,11 +83,10 @@ class Database:
             self.conn.execute("BEGIN")
             try:
                 yield self.conn
-            except BaseException:
-                self.conn.execute("ROLLBACK")
-                raise
-            else:
                 self.conn.execute("COMMIT")
+            except BaseException:
+                self.rollback()
+                raise
 
     def close(self) -> None:
         """Close the connection."""

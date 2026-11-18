@@ -187,3 +187,38 @@ def test_init_seeds_empty_tables(db):
     assert db.query_one("SELECT cash_balance FROM users_profile")["cash_balance"] == 10000.0
     assert len(db.query("SELECT * FROM users_profile")) == 1
     assert len(db.query("SELECT * FROM watchlist")) == 10
+
+
+class FailingCommit:
+    """Connection wrapper whose first COMMIT raises."""
+
+    def __init__(self, conn):
+        self._conn = conn
+        self.fail = True
+
+    def execute(self, sql, *args):
+        if sql == "COMMIT" and self.fail:
+            self.fail = False
+            raise sqlite3.OperationalError("simulated COMMIT failure")
+        return self._conn.execute(sql, *args)
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+
+async def test_write_recovers_after_commit_failure(db):
+    db.conn = FailingCommit(db.conn)
+    with pytest.raises(sqlite3.OperationalError, match="simulated COMMIT"):
+        async with db.write() as conn:
+            conn.execute("UPDATE users_profile SET cash_balance = 1")
+    assert not db.conn.in_transaction
+    async with db.write() as conn:
+        conn.execute("UPDATE users_profile SET cash_balance = 2")
+    assert db.query_one("SELECT cash_balance FROM users_profile")[0] == 2
+
+
+async def test_write_keeps_original_error_when_sqlite_already_rolled_back(db):
+    with pytest.raises(ValueError, match="original"):
+        async with db.write() as conn:
+            conn.execute("ROLLBACK")
+            raise ValueError("original")
