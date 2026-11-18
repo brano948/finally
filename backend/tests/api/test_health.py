@@ -77,6 +77,8 @@ def test_failed_start_closes_database(monkeypatch, tmp_path):
             pass
     with pytest.raises(sqlite3.ProgrammingError):
         app.state.db.query("SELECT 1")
+    with pytest.raises(sqlite3.ProgrammingError):
+        app.state.db.conn.execute("SELECT 1")
 
 
 async def _clear_watchlist(db):
