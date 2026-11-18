@@ -1,97 +1,83 @@
 ---
-last_mapped_commit: 0244411a3df483378df7fed41f443c7424d5da18
+last_mapped_commit: 015b4f3d6409b16b23d6d51b7060e19de71a4767
 last_mapped_at: 2026-11-18
 ---
 # Coding Conventions
 
 **Analysis Date:** 2026-11-18
 
-Scope: only the backend market data subsystem exists (`backend/app/market/`). `frontend/` is empty; `test/` holds only `node_modules/` and `test-results/`. Follow these conventions for all new backend code; frontend conventions are not yet established (PLAN.md prescribes Next.js + TypeScript + Tailwind + Recharts).
-
 ## Naming Patterns
 
 **Files:**
-- snake_case modules, one concern per module: `backend/app/market/cache.py`, `massive_client.py`, `seed_prices.py`, `stream.py`
-- Subsystems are packages under `backend/app/` (e.g. `app/market/`; planned `app/services/tracking.py`)
+- Python: `snake_case.py`, one concern per module (`backend/app/services/portfolio.py`, `backend/app/market/seed_prices.py`).
+- React components: `PascalCase.tsx` in `frontend/components/` (`PositionsTable.tsx`, `TradeBar.tsx`).
+- TS libs/hooks: lowercase or camelCase in `frontend/lib/` (`api.ts`, `format.ts`, `usePrices.ts`).
+- Tests: `test_*.py` (backend), `*.test.tsx` (frontend), `*.spec.ts` (E2E).
 
 **Functions:**
-- snake_case; factories are named `create_*`: `create_market_data_source` (`backend/app/market/factory.py`), `create_stream_router` (`backend/app/market/stream.py`)
-- Pure helpers are module-level functions: `parse_snapshot`, `build_payload`, `is_market_closed`, `generate_events`
-- Private attributes/methods prefixed with `_`: `self._prices`, `self._lock`, `self._client`
+- Python `snake_case`, verbs (`execute_trade`, `apply_buy`, `normalize_ticker`). TS `camelCase` (`liveTotal`, `appendPoint`, `pnlFill`).
 
-**Variables:**
-- snake_case; module constants UPPER_SNAKE with units in the name: `STALE_AFTER_SECONDS`, `RETRY_MS`, `KEEPALIVE_SECONDS` (`backend/app/market/stream.py`)
+**Variables/Constants:**
+- Python module constants `UPPER_SNAKE` (`DEFAULT_USER`, `STARTING_CASH`, `EPSILON` in `backend/app/config.py`, `backend/app/services/portfolio.py`). TS constants `UPPER_SNAKE` (`MAX_POINTS`).
 
 **Types:**
-- PascalCase classes: `PriceCache`, `PriceUpdate`, `MarketDataSource`, `SimulatorDataSource`, `MassiveDataSource`
-- Concrete data sources end in `DataSource` and subclass the ABC in `backend/app/market/interface.py`
-- Modern type hints everywhere: `dict[str, PriceUpdate]`, `float | None`, `collections.abc.AsyncGenerator`; use `from __future__ import annotations`
+- Python classes `PascalCase` (`AppError`, `GBMSimulator`, `TradeRequest`). TS types/interfaces `PascalCase` in `frontend/lib/types.ts`.
 
 ## Code Style
 
 **Formatting:**
-- Ruff, `line-length = 100`, `target-version = "py312"` (`backend/pyproject.toml`)
-- E501 ignored; keep lines near 100 anyway
+- Python: ruff, `line-length = 100`, `target-version = "py312"` (`backend/pyproject.toml`). Double quotes, type hints on signatures.
+- TS: 2-space indent, double quotes, semicolons, trailing commas.
 
 **Linting:**
-- Ruff rules `E, F, I, N, W` (pycodestyle, pyflakes, isort, pep8-naming)
-- Run: `uv run --extra dev ruff check app/ tests/`
+- Python: ruff rules `E, F, I, N, W`, `E501` ignored.
+- Frontend: ESLint 9 flat config extending `eslint-config-next/core-web-vitals` and `/typescript` (`frontend/eslint.config.mjs`); run `npm run lint`.
+- Styling: Tailwind utility classes with custom theme tokens (`border-line`, `bg-panel`, `text-muted`) as in `frontend/components/Panel.tsx`.
 
 ## Import Organization
 
-**Order (enforced by ruff `I`):**
-1. `from __future__ import annotations`
-2. Standard library (`asyncio`, `json`, `logging`, `time`, `threading`)
-3. Third-party (`fastapi`, `numpy`, `massive`)
-4. Local relative imports inside a package: `from .cache import PriceCache`
+**Order (Python, ruff isort):** stdlib, third-party (`fastapi`, `pydantic`), first-party `app.*` absolute imports.
+```python
+from datetime import UTC, datetime, timedelta
 
-**Path Aliases:**
-- None. Tests import absolute: `from app.market.cache import PriceCache`. Other subsystems import via the package public API: `from app.market import PriceCache, create_market_data_source`
+from app.config import DEFAULT_USER, STARTING_CASH
+from app.db import Database
+```
+**Order (TS):** external packages, then `@/` aliased project modules, then `import type`.
+
+**Path Aliases:** `@/` maps to `frontend/` root (`frontend/vitest.config.ts`, `frontend/tsconfig.json`). Lib files use relative `./types`.
 
 ## Error Handling
 
-**Patterns:**
-- Catch narrowly, only where recovery is meaningful. Example `backend/app/market/massive_client.py:155`: catch `BadResponse`, return `False` for not-found, otherwise re-`raise`
-- Background loops catch broadly and log, never crash the loop: `except Exception: logger.exception("Simulator step failed")` (`backend/app/market/simulator.py:282`)
-- `asyncio.CancelledError` is swallowed in `stop()` after cancelling the task (`simulator.py:245`, `massive_client.py:120`)
-- Bad config falls back with a warning: invalid `MASSIVE_POLL_INTERVAL` -> `logger.warning(...)` (`backend/app/market/factory.py:26`)
-- API error contract (PLAN.md section 8): body `{"error": "<code>", "detail": "..."}`; 400 validation, 404 `unknown_ticker`; Massive upstream errors map to 502/503
-- No defensive programming (user CLAUDE.md): do not wrap code in try/except without a concrete recovery
+- Business failures raise `AppError(code, detail)` (`backend/app/errors.py`); a single handler renders `{"error": code, "detail": text}` with the status from the `STATUS` map. Add new codes to `STATUS`.
+- Services own validation (`normalize_ticker`, `normalize_quantity` in `backend/app/services/tickers.py`); routes stay thin and do not catch exceptions.
+- Trades run in one transaction via `async with db.write() as conn`; `try/finally` is used for follow-up sync (`sync_tracked`).
+- LLM fallbacks log a warning and try the next strategy (`backend/app/llm/client.py`).
+- Frontend: `call<T>()` in `frontend/lib/api.ts` throws `Error(body.detail ?? body.error)`; UI surfaces the message.
+- Do not add defensive try/except beyond these (project rule: no over-engineering).
 
 ## Logging
 
-**Framework:** stdlib `logging`, `logger = logging.getLogger(__name__)` per module
-
-**Patterns:**
-- `%`-style lazy args: `logger.info("Simulator started with %d tickers", n)`
-- `info` for lifecycle (start/stop, source chosen), `debug` for per-tick/poll detail, `warning` for recoverable data issues, `error`/`exception` for failures
-- Repeated failures are de-duplicated (first logged at error, subsequent at debug; `massive_client.py:210-220`)
-- No `print`, no emojis
+- Python `logging`, `logger = logging.getLogger(__name__)` per module; `basicConfig(level=INFO)` in `backend/app/main.py`. Use `%s` lazy formatting. No emojis in logs or prints.
 
 ## Comments
 
-**When to Comment:**
-- Sparingly; explain non-obvious reasons only (e.g. `# PriceCache defines __len__, so an empty cache is falsy: test against None.`)
-
-**Docstrings:**
-- Every module starts with a one-line docstring (`"""Thread-safe in-memory price cache."""`)
-- Classes and public functions get concise docstrings describing behavior/contract, including readers/writers and edge semantics (see `PriceCache.update` in `backend/app/market/cache.py`)
+- Short one-line docstrings on every module and function (`"""Fill a market order at the cached price. Shared by the API and the LLM."""`). Few inline comments.
+- TS uses `/** ... */` on non-obvious helpers (`call` in `frontend/lib/api.ts`).
 
 ## Function Design
 
-**Size:** Short functions; modules under ~300 lines (largest: `simulator.py` 284)
-
-**Parameters:** Dependencies injected via constructor/factory args (`MassiveDataSource(api_key, price_cache, poll_interval)`), with tunable intervals as keyword defaults so tests can shrink them
-
-**Return Values:** Return the produced value (`PriceCache.update` returns the `PriceUpdate`); `None` for "not found" (`get`, `get_price`); immutable dataclasses with `to_dict()` for JSON (`backend/app/market/models.py`)
+- Small, single-purpose functions; services split into `apply_buy`/`apply_sell` helpers.
+- Services take dependencies explicitly (`db`, `cache`, `source`); routes pull them from `request.app.state`.
+- Return plain dicts shaped to the API contract (rounded money to 2 dp). Single service function shared by manual and LLM paths.
+- React: function components with typed inline props, hooks in `frontend/lib/`.
 
 ## Module Design
 
-**Exports:** Package `__init__.py` re-exports the public API with an explicit `__all__` and a docstring listing it (`backend/app/market/__init__.py`)
-
-**Barrel Files:** One per package; consumers import from the package, not submodules
-
-**No module-level state:** routers are built by factory functions (`create_stream_router`) so tests can create them repeatedly
+- Packages re-export via `__init__.py` (`from app.db import Database`, `from app.market import PriceCache`).
+- Routers: `APIRouter(prefix="/api/...")` per file in `backend/app/routes/`, request bodies as pydantic `BaseModel`.
+- Frontend: named exports (`export function Panel`), the API surface is one `api` object.
+- DB access uses the `DEFAULT_USER` constant, never a literal `"default"`.
 
 ---
 

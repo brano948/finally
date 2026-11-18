@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: 0244411a3df483378df7fed41f443c7424d5da18
+last_mapped_commit: 015b4f3d6409b16b23d6d51b7060e19de71a4767
 last_mapped_at: 2026-11-18
 ---
 <!-- refreshed: 2026-11-18 -->
@@ -9,114 +9,130 @@ last_mapped_at: 2026-11-18
 
 ## System Overview
 
-Only the market data subsystem is implemented. The rest (portfolio, watchlist, chat, DB, frontend, Docker) is specified in `planning/PLAN.md` and not yet built. `backend/app/llm/`, `backend/app/routes/`, `backend/app/services/` and `backend/db/` contain only `__pycache__` (no tracked source). `frontend/` is empty.
-
 ```text
-┌────────────────────────────────────────────────────────────┐
-│ Consumers (SSE client today; portfolio/watchlist planned)  │
-│  `backend/app/market/stream.py`  GET /api/stream/prices    │
-└───────────────────────────┬────────────────────────────────┘
-                            │ reads
-                            ▼
-┌────────────────────────────────────────────────────────────┐
-│ PriceCache (versioned, lock-protected dict)                │
-│  `backend/app/market/cache.py`                             │
-└───────────────────────────▲────────────────────────────────┘
-                            │ writes
-        ┌───────────────────┴───────────────────┐
-┌───────┴──────────────────┐        ┌───────────┴─────────────┐
-│ SimulatorDataSource (GBM)│        │ MassiveDataSource (REST)│
-│ `market/simulator.py`    │        │ `market/massive_client.py`│
-└──────────────────────────┘        └─────────────────────────┘
-        selected by `market/factory.py` (MASSIVE_API_KEY)
+┌─────────────────────────────────────────────────────────────┐
+│ Browser: Next.js static export  `frontend/app/page.tsx`      │
+│  components/*  ·  lib/api.ts (REST)  ·  lib/usePrices.ts (SSE)│
+└──────────────┬───────────────────────────┬──────────────────┘
+        /api/* REST                 /api/stream/prices (SSE)
+               ▼                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│ FastAPI app  `backend/app/main.py`                           │
+│  routes/*  (thin)   market/stream.py (SSE router)            │
+└──────────────┬───────────────────────────┬──────────────────┘
+               ▼                           ▼
+┌──────────────────────────────┐  ┌──────────────────────────┐
+│ services/*  (business logic) │  │ market/  PriceCache      │
+│ portfolio, watchlist, chat,  │◄─┤ MarketDataSource (ABC):  │
+│ tracking, pricing, snapshots │  │ simulator | massive      │
+└──────────────┬───────────────┘  └──────────────────────────┘
+               ▼
+┌──────────────────────────────┐   ┌─────────────────────────┐
+│ db/database.py  SQLite       │   │ llm/client.py Anthropic │
+│ db/schema.sql                │   │ llm/mock.py             │
+└──────────────────────────────┘   └─────────────────────────┘
 ```
 
 ## Component Responsibilities
 
 | Component | Responsibility | File |
 |-----------|----------------|------|
-| `MarketDataSource` | Abstract provider contract (start/stop/add/remove/validate) | `backend/app/market/interface.py` |
-| `PriceCache` | Latest `PriceUpdate` per ticker, version counter, last-change time | `backend/app/market/cache.py` |
-| `PriceUpdate` | Immutable price snapshot dataclass, `to_dict()` | `backend/app/market/models.py` |
-| `GBMSimulator` / `SimulatorDataSource` | Correlated GBM stepping (Cholesky) + asyncio loop | `backend/app/market/simulator.py` |
-| `MassiveDataSource` | Polls Massive batch snapshots in a worker thread | `backend/app/market/massive_client.py` |
-| `create_market_data_source` | Only reader of `MASSIVE_API_KEY` | `backend/app/market/factory.py` |
-| `create_stream_router` | SSE router factory | `backend/app/market/stream.py` |
-| Seed prices/params | Realistic seed prices, drift, volatility | `backend/app/market/seed_prices.py` |
+| App factory/lifespan | Wires db, cache, source, routers, SPA fallback | `backend/app/main.py` |
+| Config | Env-driven paths, constants (`DEFAULT_USER`, tickers, cash) | `backend/app/config.py` |
+| Errors | `AppError` + contract handler (`{error, detail}`) | `backend/app/errors.py` |
+| Database | Shared SQLite connection, single write lock, transactions | `backend/app/db/database.py` |
+| Portfolio service | Valuation, trade exec, history, reset | `backend/app/services/portfolio.py` |
+| Watchlist service | Add/remove/list tickers | `backend/app/services/watchlist.py` |
+| Chat service | Context, LLM call, auto-execute actions, persist | `backend/app/services/chat.py` |
+| Tracking | Syncs source tickers to watchlist ∪ positions | `backend/app/services/tracking.py` |
+| Pricing | `ensure_price` validates unseen tickers | `backend/app/services/pricing.py` |
+| Snapshots | 30s background portfolio snapshot loop | `backend/app/services/snapshots.py` |
+| Market data | Cache, simulator, Massive client, SSE | `backend/app/market/` |
+| LLM | Structured-output client with fallbacks, mock | `backend/app/llm/` |
+| Frontend page | Owns state, composes panels | `frontend/app/page.tsx` |
 
 ## Pattern Overview
 
-**Overall:** Strategy pattern behind an abstract interface, with a shared cache as the single decoupling point (producer/consumer).
+**Overall:** Single-process layered monolith (routes -> services -> db/market) with a static SPA served by the same FastAPI app.
 
 **Key Characteristics:**
-- Consumers read the cache, never the source.
-- Sources run as in-process asyncio background tasks (single process, one uvicorn worker required).
-- Router factories hold no module-level state.
-- Public API re-exported in `backend/app/market/__init__.py`.
+- Routes are thin; all logic lives in `services/` and is shared by REST and LLM paths (e.g. `portfolio.execute_trade`).
+- Shared state hangs on `app.state` (`db`, `cache`, `source`) and is passed explicitly into service functions.
+- Market data is behind the `MarketDataSource` ABC (`backend/app/market/interface.py`); consumers read only `PriceCache`.
+- Single-user: every query filters `user_id = DEFAULT_USER`.
 
 ## Layers
 
-**Market data (`backend/app/market/`):**
-- Purpose: produce, store and stream prices.
-- Depends on: `fastapi`, `numpy`, `massive` SDK.
-- Used by: planned services (portfolio, watchlist) and the FastAPI app (not yet created).
-
-**Planned (not present):** `backend/app/routes/`, `backend/app/services/`, `backend/app/llm/`, `backend/db/` (schema/seed), per `planning/PLAN.md` section 4 and 11a.
+**Routes:** `backend/app/routes/` - request models, delegate to services via `request.app.state`.
+**Services:** `backend/app/services/` - business rules, raise `AppError`. Depends on db, market.
+**Persistence:** `backend/app/db/` - `Database.query/query_one` (reads), `async with db.write()` (locked transaction).
+**Market:** `backend/app/market/` - `factory.py` picks simulator or Massive by `MASSIVE_API_KEY`.
+**Frontend:** `frontend/components/` (presentational), `frontend/lib/` (api, SSE hook, types, format).
 
 ## Data Flow
 
+### Trade (REST)
+
+1. `POST /api/portfolio/trade` (`backend/app/routes/portfolio.py`)
+2. `execute_trade` normalizes ticker/qty, `ensure_price` from cache or source validation (`backend/app/services/portfolio.py`)
+3. `db.write()` transaction: cash update, position upsert, trade insert; then `sync_tracked`, `record_snapshot`
+4. Frontend `refresh()` refetches watchlist/portfolio/history (`frontend/app/page.tsx`)
+
+### Chat
+
+1. `POST /api/chat` -> `services/chat.chat` builds context + last 20 messages (or `mock_reply` if `LLM_MOCK=true`)
+2. `llm/client.ask` tries native structured output, forced tool, then JSON-text with retry
+3. `run_actions` executes trades/watchlist changes through the same services, each marked executed/failed
+4. `store` persists both messages; response `{message, actions}`; UI calls `onActions=refresh`
+
 ### Price streaming
 
-1. `create_market_data_source(cache)` picks a source (`factory.py`).
-2. `await source.start(tickers)` launches a task (`simulator-loop` ~500ms or `massive-poller`).
-3. Source calls `cache.update(...)`, bumping `cache.version`.
-4. `generate_events` in `stream.py` polls `cache.version` every 0.5s, yields one batched `data:` JSON event `{prices, market_closed}`; sends `: keepalive` after 15s idle; emits `retry: 1000`.
+1. Source background task writes to `PriceCache`
+2. `market/stream.py` emits one batched SSE event (~500ms) incl. `market_closed`
+3. `usePrices` (`EventSource`) updates prices and 120-point sparkline history
 
-### Ticker validation
-
-`validate_ticker` on a source guarantees that on True the ticker is tracked and cached (so tradeable immediately). Massive does a single-ticker snapshot call.
-
-**State Management:** In-memory only (`PriceCache`); `threading.Lock` guards it.
+**State Management:** Backend: SQLite plus in-memory cache. Frontend: React `useState` in `page.tsx`, live values recomputed from SSE prices.
 
 ## Key Abstractions
 
-- `MarketDataSource` (`interface.py`): `is_live_market` property drives the "market closed" flag.
-- `PriceUpdate` (`models.py`): price, previous_price, baseline, timestamp; derived change, direction, daily change %.
+- `MarketDataSource` - `backend/app/market/interface.py`; impls `simulator.py`, `massive_client.py`.
+- `PriceCache` - `backend/app/market/cache.py`.
+- `Database` - `backend/app/db/database.py`.
+- `AppError` - `backend/app/errors.py`.
+- `LlmReply` pydantic schema - `backend/app/llm/schema.py`.
 
 ## Entry Points
 
-- No FastAPI app/lifespan exists yet (planned: `backend/app/main.py` or similar).
-- `backend/market_data_demo.py`: standalone demo script for the simulator.
-- Tests: `backend/tests/`.
+- `backend/app/main.py:app` - uvicorn target (`app.main:app`); lifespan inits DB, starts source and snapshot task.
+- `frontend/app/page.tsx` - single page.
+- `Containerfile`, `scripts/start_*`, `test/compose.test.yml` - deployment/E2E.
 
 ## Architectural Constraints
 
-- **Threading:** single event loop; Massive sync client wrapped by `asyncio.to_thread`.
-- **Global state:** none at module level other than loggers; cache instance is created by the caller.
-- **Single worker:** price cache and tasks live in memory, so exactly one uvicorn worker.
-- **Circular imports:** none detected.
+- **Threading:** Single asyncio loop, one uvicorn worker (cache and tasks are in memory).
+- **Global state:** `app.state.{db,cache,source}`; `app = create_app()` module-level in `main.py`; `.env` loaded at import in `config.py`.
+- **SQLite:** one connection with `check_same_thread=False`; reads unlocked, writes serialized by `asyncio.Lock`.
+- **Frontend:** static export in prod (`output: "export"`); dev proxies `/api` to `localhost:8000` (`frontend/next.config.ts`).
 
 ## Anti-Patterns
 
-### Reading prices from a source
+### Business logic in routes
+**What happens:** Not present; keep it that way.
+**Do this instead:** Add logic in `backend/app/services/` and call it from the route and chat flow.
 
-**What happens:** Consumers could call a source for prices.
-**Why it's wrong:** Breaks source-agnostic design.
-**Do this instead:** Read `PriceCache` (`backend/app/market/cache.py`).
-
-### Reading MASSIVE_API_KEY elsewhere
-
-**Do this instead:** Only `backend/app/market/factory.py` reads it.
+### Writes outside `db.write()`
+**Why it's wrong:** Breaks atomic trades and the single write lock.
+**Do this instead:** Use `async with db.write() as conn:` as in `services/portfolio.py`.
 
 ## Error Handling
 
-**Strategy:** Log and continue in background loops (`_log_failure` in `massive_client.py`); invalid env values fall back to defaults with a warning (`factory.py`). API error contract (`{"error","detail"}`) is planned in `planning/PLAN.md`.
+**Strategy:** Raise `AppError(code, detail)`; `STATUS` map in `backend/app/errors.py` sets HTTP status. Request validation errors return 400 `invalid_request`. Chat actions catch `AppError` per item (`services/chat.attempt`).
 
 ## Cross-Cutting Concerns
 
-**Logging:** stdlib `logging.getLogger(__name__)` per module.
-**Validation:** tickers normalised at the API boundary (planned); market layer assumes clean input.
-**Authentication:** none (single user, `DEFAULT_USER` planned).
+**Logging:** stdlib `logging` (`basicConfig` INFO in `main.py`).
+**Validation:** `services/tickers.py` normalizers; pydantic request models.
+**Authentication:** None (single user).
 
 ---
 

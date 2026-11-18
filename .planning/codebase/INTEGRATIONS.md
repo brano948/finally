@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: 0244411a3df483378df7fed41f443c7424d5da18
+last_mapped_commit: 015b4f3d6409b16b23d6d51b7060e19de71a4767
 last_mapped_at: 2026-11-18
 ---
 # External Integrations
@@ -8,34 +8,37 @@ last_mapped_at: 2026-11-18
 
 ## APIs & External Services
 
-**Market data (optional):**
-- Massive (Polygon.io) REST API - real prices when key set
-  - SDK/Client: `massive` (`RESTClient`, `SnapshotMarketType`, `TickerSnapshot`) in `backend/app/market/massive_client.py`
-  - Auth: `MASSIVE_API_KEY`; poll interval `MASSIVE_POLL_INTERVAL`
-  - Polls via asyncio task `massive-poller`; selected in `backend/app/market/factory.py`
-  - Fallback: built-in GBM simulator `backend/app/market/simulator.py` when key is empty
+**LLM (chat assistant):**
+- Anthropic-compatible endpoint - structured-output chat, trade and watchlist actions
+  - SDK/Client: `anthropic` `AsyncAnthropic` in `backend/app/llm/client.py` (uses `messages.parse(..., output_format=LlmReply)` with `messages.create` fallbacks); schema in `backend/app/llm/schema.py`
+  - Auth: `ANTHROPIC_AUTH_TOKEN`; endpoint `ANTHROPIC_BASE_URL`; model `ANTHROPIC_MODEL` (passed on every call, never hardcoded)
+  - Missing vars: app still starts; only `/api/chat` reports the error
+  - Mock: `LLM_MOCK=true` uses deterministic replies from `backend/app/llm/mock.py`
 
-**LLM (planned, not implemented):**
-- Anthropic-compatible API via `anthropic` SDK
-  - Auth: `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_MODEL`
-  - `LLM_MOCK=true` for deterministic mock replies
-  - `backend/app/llm/` is empty
+**Market data:**
+- Massive (Polygon.io) REST API - optional real prices via batch snapshot polling
+  - SDK/Client: `massive` `RESTClient`, run in a worker thread via `asyncio.to_thread` (`backend/app/market/massive_client.py`)
+  - Auth: `MASSIVE_API_KEY`; selected in `backend/app/market/factory.py` (the only reader of the key)
+  - Poll interval: `MASSIVE_POLL_INTERVAL` (default 15s for the free tier)
+- Built-in GBM simulator (default when no key): `backend/app/market/`
 
 ## Data Storage
 
 **Databases:**
-- SQLite at `db/finally.db` (local) or `/app/db` volume (Docker); planned, `backend/db/` has no code yet
+- SQLite single file (`db/finally.db` locally, `/app/db/finally.db` in the container)
+  - Connection: `DB_PATH` env var
+  - Client: stdlib `sqlite3`, one shared connection with a write lock (`backend/app/db/database.py`); schema `backend/app/db/schema.sql`, created and seeded in the FastAPI lifespan
 
 **File Storage:**
-- Local filesystem only
+- Local filesystem only (static frontend served from `STATIC_DIR`)
 
 **Caching:**
-- In-memory price cache `backend/app/market/cache.py`
+- In-process price cache (`backend/app/market/`); no external cache
 
 ## Authentication & Identity
 
 **Auth Provider:**
-- None (single user, `user_id="default"`)
+- None. Single user hardcoded as `DEFAULT_USER = "default"` (`backend/app/config.py`)
 
 ## Monitoring & Observability
 
@@ -43,28 +46,32 @@ last_mapped_at: 2026-11-18
 - None
 
 **Logs:**
-- Python `logging` (module loggers, e.g. in `backend/app/market/factory.py`)
+- Python `logging` module to stdout (container logs)
 
 ## CI/CD & Deployment
 
 **Hosting:**
-- Docker single container (planned)
+- Local Podman container (`Containerfile`, `scripts/`); no cloud target
 
 **CI Pipeline:**
-- None detected
+- GitHub Actions in `.github/workflows/`: `claude.yml` (`@claude` mentions) and `claude-code-review.yml` (PR review) using `anthropics/claude-code-action@v1`; secrets `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`
+- No build or test workflow detected
+- E2E: `test/compose.test.yml` starts the app with `LLM_MOCK=true` via `podman compose`; Playwright runs from the host
 
 ## Environment Configuration
 
 **Required env vars:**
-- None required for startup; `MASSIVE_API_KEY` optional; `ANTHROPIC_*` needed for real chat
+- `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_MODEL` (unless `LLM_MOCK=true`)
+
+**Optional:** `MASSIVE_API_KEY`, `MASSIVE_POLL_INTERVAL`, `LLM_MOCK`, `DB_PATH`, `STATIC_DIR`
 
 **Secrets location:**
-- `.env` at project root (gitignored; present)
+- `.env` at repo root (gitignored, present; contents not read); passed to Podman with `--env-file`; template `.env.example`
 
 ## Webhooks & Callbacks
 
 **Incoming:**
-- None. SSE endpoint `/api/stream/prices` streams from `backend/app/market/stream.py`
+- None (SSE endpoint `GET /api/stream/prices` is a client-facing stream, not a webhook)
 
 **Outgoing:**
 - None

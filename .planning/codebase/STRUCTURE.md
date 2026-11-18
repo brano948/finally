@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: 0244411a3df483378df7fed41f443c7424d5da18
+last_mapped_commit: 015b4f3d6409b16b23d6d51b7060e19de71a4767
 last_mapped_at: 2026-11-18
 ---
 # Codebase Structure
@@ -10,63 +10,67 @@ last_mapped_at: 2026-11-18
 
 ```
 finally/
-├── backend/                 # uv Python project (FastAPI)
+├── backend/                 # FastAPI uv project
 │   ├── app/
-│   │   ├── __init__.py
-│   │   ├── market/          # Implemented market data subsystem
-│   │   ├── llm/             # Empty (planned)
-│   │   ├── routes/          # Empty (planned)
-│   │   └── services/        # Empty (planned)
-│   ├── db/                  # Empty (planned schema/seed)
-│   ├── tests/               # pytest; tests/market/ mirrors app/market/
-│   ├── market_data_demo.py  # Demo script
-│   ├── pyproject.toml, uv.lock, README.md, CLAUDE.md
-├── frontend/                # Empty (planned Next.js static export)
-├── planning/                # PLAN.md, MARKET_DATA_SUMMARY.md, archive/
-├── test/                    # Playwright deps only (node_modules tracked); no specs yet
-├── .claude/                 # GSD agents/commands/skills (tooling)
-├── .github/workflows/       # claude.yml, claude-code-review.yml
-├── .planning/codebase/      # These maps
-├── .env.example, .gitignore, CLAUDE.md, README.md, LICENSE
+│   │   ├── main.py          # create_app, lifespan, SPA fallback
+│   │   ├── config.py        # env + constants
+│   │   ├── errors.py        # AppError + handler
+│   │   ├── db/              # database.py, schema.sql
+│   │   ├── routes/          # health, portfolio, watchlist, chat
+│   │   ├── services/        # portfolio, watchlist, chat, tracking, pricing, snapshots, tickers
+│   │   ├── market/          # interface, cache, simulator, massive_client, factory, stream, models, seed_prices
+│   │   └── llm/             # client, mock, schema
+│   ├── tests/               # api/, db/, market/ (pytest)
+│   ├── market_data_demo.py
+│   └── pyproject.toml, uv.lock
+├── frontend/                # Next.js (static export)
+│   ├── app/                 # layout.tsx, page.tsx, globals.css
+│   ├── components/          # Header, Watchlist, Sparkline, MainChart, Heatmap, PnlChart, PositionsTable, TradeBar, ChatPanel, Panel
+│   ├── lib/                 # api.ts, usePrices.ts, types.ts, format.ts
+│   └── __tests__/           # vitest
+├── test/                    # Playwright e2e (e2e/app.spec.ts), compose.test.yml
+├── scripts/                 # start/stop for mac (.sh) and windows (.ps1)
+├── db/                      # local SQLite file (gitignored)
+├── planning/                # PLAN.md and agent docs
+├── Containerfile            # Node 22 -> Python 3.12 multi-stage
+└── .planning/               # GSD artifacts
 ```
-
-Not yet present: `scripts/`, `db/`, `Dockerfile`.
 
 ## Directory Purposes
 
-**`backend/app/market/`:**
-- Contains: `interface.py`, `models.py`, `cache.py`, `simulator.py`, `massive_client.py`, `factory.py`, `stream.py`, `seed_prices.py`, `__init__.py` (public exports).
-
-**`backend/tests/market/`:**
-- `test_cache.py`, `test_contract.py`, `test_factory.py`, `test_massive.py`, `test_models.py`, `test_simulator.py`, `test_simulator_source.py`, `test_stream.py`; shared fixtures in `backend/tests/conftest.py`.
+**`backend/app/routes/`:** One module per resource, each exposing `router`; registered in `main.py`.
+**`backend/app/services/`:** Functions taking `(db, cache, source, ...)`; no HTTP types.
+**`backend/app/market/`:** Public API re-exported in `market/__init__.py`.
+**`frontend/components/`:** One component per file, PascalCase; receive props from `page.tsx`.
+**`frontend/lib/`:** Non-visual code (fetch wrapper, SSE hook, types).
 
 ## Key File Locations
 
-**Entry Points:** none for the app yet; `backend/market_data_demo.py` for demo.
-**Configuration:** `backend/pyproject.toml` (hatchling, pytest config), `.env.example`.
-**Core Logic:** `backend/app/market/`.
-**Testing:** `backend/tests/`.
+**Entry Points:** `backend/app/main.py`, `frontend/app/page.tsx`
+**Configuration:** `backend/app/config.py`, `backend/pyproject.toml`, `frontend/next.config.ts`, `frontend/vitest.config.ts`, `test/playwright.config.ts`
+**Core Logic:** `backend/app/services/portfolio.py`, `backend/app/services/chat.py`, `backend/app/market/`
+**Schema:** `backend/app/db/schema.sql`
+**Testing:** `backend/tests/`, `frontend/__tests__/watchlist.test.tsx`, `test/e2e/app.spec.ts`
 
 ## Naming Conventions
 
-**Files:** snake_case modules; tests `test_<module>.py`.
-**Directories:** lowercase; test tree mirrors the app package.
-**Classes:** PascalCase (`PriceCache`, `SimulatorDataSource`); implementations named `<Provider>DataSource`.
+**Files:** Python `snake_case.py`; React components `PascalCase.tsx`; lib/hooks `camelCase.ts` (`usePrices.ts`); backend tests `test_*.py`.
+**Directories:** lowercase; backend tests mirror area (`tests/market`).
 
 ## Where to Add New Code
 
-**New feature (service):** `backend/app/services/<name>.py`; tests `backend/tests/services/test_<name>.py`.
-**New API route:** `backend/app/routes/<name>.py` as a router factory/`APIRouter` under `/api`.
-**LLM code:** `backend/app/llm/`.
-**DB schema/seed:** `backend/db/`, initialised in the FastAPI lifespan handler.
-**Market provider:** subclass `MarketDataSource` in `backend/app/market/`, register in `factory.py`.
-**Frontend:** `frontend/`. **E2E:** `test/`. **Scripts:** `scripts/`.
+**New endpoint:** logic in `backend/app/services/<name>.py`, route in `backend/app/routes/<name>.py`, register in the router tuple in `backend/app/main.py`; tests in `backend/tests/api/`.
+**New error code:** add to `STATUS` in `backend/app/errors.py`.
+**New market source:** subclass `MarketDataSource`, wire in `backend/app/market/factory.py`.
+**New UI panel:** `frontend/components/<Name>.tsx` using `Panel.tsx`, compose in `frontend/app/page.tsx`; API call in `frontend/lib/api.ts`, types in `frontend/lib/types.ts`.
+**Schema change:** edit `backend/app/db/schema.sql` (applied via `executescript` at startup).
+**E2E:** `test/e2e/`.
 
 ## Special Directories
 
-**`backend/app/*/__pycache__`:** generated, not committed.
-**`test/node_modules/`:** committed in git (unusual; consider ignoring).
-**`.claude/`:** GSD tooling, committed.
+**`backend/static/` / `/app/static`:** exported frontend (built, not committed); located via `STATIC_DIR`.
+**`db/`:** SQLite file for local runs; gitignored, `.gitkeep` kept.
+**`backend/.pytest_cache`, `.ruff_cache`, `frontend/.next`, `frontend/out`:** generated, not committed.
 
 ---
 
