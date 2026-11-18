@@ -127,7 +127,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Testing
 
-- [ ] **TEST-01**: `uv run --extra dev pytest` and `uv run --extra dev ruff check app/ tests/` pass; the suite includes a health route test and a fresh-database seed test
+- [x] **TEST-01**: `uv run --extra dev pytest` and `uv run --extra dev ruff check app/ tests/` pass; the suite includes a health route test and a fresh-database seed test
 - [ ] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
 - [ ] **TEST-03**: Frontend tests cover the price-flash trigger on a price change and the portfolio calculations (heatmap percentages and totals)
 - [ ] **TEST-04**: Backend tests cover LLM reply parsing for valid schema shapes and malformed responses, and trade validation within the chat flow
@@ -238,7 +238,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEPLOY-05 | Phase 7 | Pending |
 | DEPLOY-06 | Phase 7 | Pending |
 | DEPLOY-07 | Phase 7 | Pending |
-| TEST-01 | Phase 1 | Pending |
+| TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 2 | Pending |
 | TEST-03 | Phase 5 | Pending |
 | TEST-04 | Phase 6 | Pending |

@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Starting with no `db/finally.db` creates the file with all six tables, one profile holding $10,000, and the ten default watchlist tickers; restarting against the same file leaves every row count unchanged
   3. The database itself rejects a second `watchlist` or `positions` row for the same `(user_id, ticker)`, and every table carries `user_id` defaulting to `"default"`
   4. `uv run --extra dev pytest` and `uv run --extra dev ruff check app/ tests/` pass, including a health route test, a fresh-database seed test, and the existing market data tests
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -41,7 +41,7 @@ Plans:
 - [x] 01-02-PLAN.md - Pin Python 3.12, drop the unused LLM SDK, add database tests, harden autocommit, seed rollback and a user_id column on every table including users_profile
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 01-03-PLAN.md - Lifespan, startup log, DB_PATH, failed-start and Massive-key logging tests, backend README, final gate with a live uvicorn run
+- [x] 01-03-PLAN.md - Lifespan, startup log, DB_PATH, failed-start and Massive-key logging tests, backend README, final gate with a live uvicorn run
 
 ### Phase 2: Portfolio, Trading and Snapshots
 **Goal**: A user can buy and sell at the current price through the REST API and read an accurate portfolio and value history
@@ -122,7 +122,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Backend Skeleton and Database | 2/3 | In Progress | - |
+| 1. Backend Skeleton and Database | 3/3 | In Progress | - |
 | 2. Portfolio, Trading and Snapshots | 0/TBD | Not started | - |
 | 3. Watchlist and Reset | 0/TBD | Not started | - |
 | 4. Live Price Stream | 0/TBD | Not started | - |
