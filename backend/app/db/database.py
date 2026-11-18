@@ -23,18 +23,27 @@ def new_id() -> str:
 
 
 class Database:
-    """One shared connection; every write goes through `write()`.
+    """A write connection and a separate read connection on one WAL file.
 
-    `write()` holds the lock and wraps the block in a single transaction, so a
-    trade (cash update, position upsert, trade insert) is atomic.
+    Every write goes through `write()`, which holds the lock and wraps the
+    block in a single transaction, so a trade (cash update, position upsert,
+    trade insert) is atomic. Reads use their own connection and see only
+    committed data, even while a `write()` block is suspended at an await.
     """
 
     def __init__(self, path: Path | str):
-        if str(path) != ":memory:":
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(path, check_same_thread=False, autocommit=True)
-        self.conn.row_factory = sqlite3.Row
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.conn = self.connect(path)
+        self.conn.execute("PRAGMA journal_mode=WAL")
+        self.reader = self.connect(path)
         self._lock = asyncio.Lock()
+
+    @staticmethod
+    def connect(path: Path | str) -> sqlite3.Connection:
+        """Open an autocommit connection returning Row objects."""
+        conn = sqlite3.connect(path, check_same_thread=False, autocommit=True)
+        conn.row_factory = sqlite3.Row
+        return conn
 
     def init(self) -> None:
         """Create tables and seed default data when the profile is missing."""
@@ -70,11 +79,11 @@ class Database:
 
     def query(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         """Run a read query."""
-        return self.conn.execute(sql, params).fetchall()
+        return self.reader.execute(sql, params).fetchall()
 
     def query_one(self, sql: str, params: tuple = ()) -> sqlite3.Row | None:
         """Run a read query returning at most one row."""
-        return self.conn.execute(sql, params).fetchone()
+        return self.reader.execute(sql, params).fetchone()
 
     @asynccontextmanager
     async def write(self):
@@ -89,5 +98,6 @@ class Database:
                 raise
 
     def close(self) -> None:
-        """Close the connection."""
+        """Close both connections."""
+        self.reader.close()
         self.conn.close()

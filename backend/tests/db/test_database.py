@@ -222,3 +222,13 @@ async def test_write_keeps_original_error_when_sqlite_already_rolled_back(db):
         async with db.write() as conn:
             conn.execute("ROLLBACK")
             raise ValueError("original")
+
+
+async def test_reads_ignore_uncommitted_write_in_flight(db):
+    with pytest.raises(RuntimeError):
+        async with db.write() as conn:
+            conn.execute("UPDATE users_profile SET cash_balance = 1")
+            await asyncio.sleep(0)
+            cash = db.query_one("SELECT cash_balance FROM users_profile")[0]
+            assert cash == 10000.0
+            raise RuntimeError("rollback")
