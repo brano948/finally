@@ -1,8 +1,8 @@
 ---
 phase: 02-portfolio-trading-and-snapshots
-verified: 2026-11-19T09:45:00Z
-status: gaps_found
-score: 4/5 roadmap success criteria verified (SC4 and SC5 hold in normal operation; one accuracy gap, CR-01, is partial)
+verified: 2026-11-19T13:00:00Z
+status: human_needed
+score: 5/5 roadmap success criteria verified (SC5 real-signal shutdown is a human item)
 covered_files:
   - .planning/phases/02-portfolio-trading-and-snapshots/02-01-PLAN.md
   - .planning/phases/02-portfolio-trading-and-snapshots/02-01-SUMMARY.md
@@ -10,6 +10,10 @@ covered_files:
   - .planning/phases/02-portfolio-trading-and-snapshots/02-02-SUMMARY.md
   - .planning/phases/02-portfolio-trading-and-snapshots/02-03-PLAN.md
   - .planning/phases/02-portfolio-trading-and-snapshots/02-03-SUMMARY.md
+  - .planning/phases/02-portfolio-trading-and-snapshots/02-04-PLAN.md
+  - .planning/phases/02-portfolio-trading-and-snapshots/02-04-SUMMARY.md
+  - .planning/phases/02-portfolio-trading-and-snapshots/02-05-PLAN.md
+  - .planning/phases/02-portfolio-trading-and-snapshots/02-05-SUMMARY.md
   - backend/app/errors.py
   - backend/app/main.py
   - backend/app/routes/portfolio.py
@@ -18,98 +22,89 @@ covered_files:
   - backend/app/services/snapshots.py
   - backend/app/services/tickers.py
   - backend/app/services/tracking.py
-covered_digest: "v4:sha256:14e19fa76f1aac4eab60fb8b85817f43110507b788a8af0628fd2a687a8fbb87"
+covered_digest: "v4:sha256:186cfefa7ab903b4349cb902050c13721642f3d0d45fb811d95fe314250cf41f"
 behavior_unverified: 1
 overrides_applied: 0
-gaps:
-  - truth: "A user can read an accurate portfolio and value history (roadmap goal; SC4 total value = cash + sum(quantity x price), SC5 snapshots)"
-    status: partial
-    reason: "CR-01 reproduced. A held position with no cached price is valued at avg_cost (portfolio.py value_position: `cache.get_price(...) or row['avg_cost']`). GET /api/portfolio then reports current_price = avg_cost with zero P&L as if it were a live quote, and record_snapshot persists cash + cost basis as total_value every 30 s. The state is reachable on the Massive path: MassiveDataSource.start() lets the app start with an empty cache when the first poll fails, and snapshot_loop records immediately. The behavior is deliberate (plan assumption A2, pinned by test_position_without_cached_price_uses_avg_cost), so the developer may choose to accept it with an override."
-    artifacts:
-      - path: "backend/app/services/portfolio.py"
-        issue: "value_position falls back to avg_cost; record_snapshot persists the resulting total"
-      - path: "backend/tests/services/test_valuation.py"
-        issue: "test_position_without_cached_price_uses_avg_cost enshrines the fallback"
-    missing:
-      - "record_snapshot skips (and logs) when any held ticker has no cached price"
-      - "value_position stops presenting avg_cost as a live price (None plus a flag, or market_unavailable on the read path)"
-      - "Replace the fallback test and add a test that a failed startup poll writes no snapshot row"
+re_verification:
+  previous_status: gaps_found
+  previous_score: 4/5
+  gaps_closed:
+    - "CR-01: avg_cost fallback valued and persisted an unpriced held ticker (plan 02-04)"
+    - "WR-01: snapshot failure after commit gave 500 on an executed trade (plan 02-05)"
+    - "WR-02: no catch-all handler, unhandled errors lacked the contract body (plan 02-05)"
+    - "WR-03: a cached price of 0.0 was accepted at fill (plan 02-05)"
+  gaps_remaining: []
+  regressions: []
+gaps: []
+deferred:
+  - truth: "A held ticker that can never be priced (delisted, Massive) leaves GET /api/portfolio at 502 and the position unsellable"
+    addressed_in: "Phase 3 / Phase 5 (reset endpoint, frontend 502 tolerance)"
+    evidence: "Review WR-01 (02-REVIEW.md) and AR-02-05 in 02-SECURITY.md: recorded as open, recovery is POST /api/portfolio/reset (Phase 3 RESET-01). Not a Phase 2 success criterion; Massive-only edge"
+behavior_unverified_items:
+  - truth: "Stopping the server while the snapshot task runs exits cleanly under a real uvicorn process (SC5, FOUND-05)"
+    test: "From backend/, run uv run uvicorn app.main:app, buy once with curl, GET /api/portfolio/history, press Ctrl+C"
+    expected: "Snapshot task cancelled and awaited, source stopped, database closed; log ends with application shutdown complete and no traceback"
+    why_human: "Tests prove ordering through TestClient lifespan with spies; a real console SIGINT on Windows is not exercised by any test and cannot be sent from this agent"
 human_verification:
   - test: "Run uvicorn from backend/, buy once with curl, GET /api/portfolio/history, then press Ctrl+C in the console"
-    expected: "Log ends with 'Application shutdown complete' (or equivalent) and no traceback; no CancelledError noise"
-    why_human: "Real SIGINT delivery on Windows cannot be sent from this agent. I ran the server, buy, portfolio, history and a 30 s tick successfully, but had to terminate the process with taskkill, so the real Ctrl+C path was not exercised. Shutdown ordering is covered by TestClient tests with an ordering spy only."
-behavior_unverified_items:
-  - truth: "Stopping the server while the snapshot task runs exits cleanly (SC5, FOUND-05) under a real uvicorn process"
-    test: "Start uvicorn, make one trade, press Ctrl+C"
-    expected: "Snapshot task cancelled and awaited, source stopped, database closed, no traceback"
-    why_human: "Tests prove ordering through TestClient lifespan with spies; a real signal-driven shutdown is not exercised by any test"
+    expected: "Log ends with application shutdown complete and no traceback or CancelledError noise"
+    why_human: "Real SIGINT delivery on Windows cannot be sent from this agent"
 ---
 
 # Phase 2: Portfolio, Trading and Snapshots Verification Report
 
 **Phase Goal:** A user can buy and sell at the current price through the REST API and read an accurate portfolio and value history
 **Verified:** 2026-11-19
-**Status:** gaps_found
-**Re-verification:** No, initial verification
+**Status:** human_needed
+**Re-verification:** Yes, after gap closure (plans 02-04 and 02-05). The earlier report found one gap (CR-01).
 
 ## Goal Achievement
 
-The trade path, error contract, portfolio read, history and snapshot task exist, are wired, and work against a real running uvicorn process. One accuracy defect (CR-01) is real and reproduced. It is reachable only when a held ticker has no cached price, which in practice means a Massive outage or startup poll failure. The five roadmap success criteria hold under normal operation.
+All four gap-closure targets are closed in the code (read directly, not taken from the SUMMARYs), the full suite and lint pass, and the five roadmap success criteria hold. The only open item is a manual real Ctrl+C shutdown check.
 
-### Observable Truths (ROADMAP success criteria, the contract)
+### Gap Closure Confirmed in Code
+
+| Gap | Code evidence | Test evidence (run by hand) | Status |
+|-----|---------------|-----------------------------|--------|
+| CR-01 valuation at avg_cost | `value_position` (portfolio.py:127-131) raises `AppError("market_unavailable")` when `cache.get_price` is None; no avg_cost fallback remains. `insert_snapshot` (:177-193) calls `unpriced_tickers` first, logs "snapshot skipped, no price for held tickers" and returns without inserting. `record_snapshot` and the trade path both go through it | `test_failed_startup_poll_writes_no_snapshot_row` (real lifespan, empty cache), `test_snapshot_skipped_when_held_ticker_unpriced`, `test_position_without_cached_price_raises_market_unavailable`, `test_get_portfolio_unpriced_held_ticker_502`: all pass | CLOSED |
+| WR-01 snapshot after commit | `execute_trade` (portfolio.py:46-54) calls `insert_snapshot(conn, cache)` inside the `db.write()` block after `insert_trade`; no post-commit `record_snapshot` call remains in the trade path | `test_snapshot_failure_rolls_back_trade`, `test_unpriced_other_holding_trade_succeeds_without_snapshot`: pass | CLOSED |
+| WR-03 zero price at fill | portfolio.py:49 `if price is None or price <= 0: raise AppError("market_unavailable")` before any write | `test_zero_cached_price_rejected_without_state_change`, `test_zero_cached_price_buy_502`: pass | CLOSED |
+| WR-02 catch-all handler | `errors.py:51-54` `unexpected_error_handler` returns `{"error": "internal_error", "detail": "unexpected server error"}` with 500 and logs the traceback; registered for `Exception` at :62; `STATUS` unchanged | `test_unhandled_error_returns_contract_500`: passes | CLOSED |
+
+### Observable Truths (ROADMAP success criteria)
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Buy lowers cash by qty x cache price and creates a position; second buy at a different price gives weighted `avg_cost`; partial sell keeps `avg_cost`; full sell deletes the row | VERIFIED | `apply_buy` / `apply_sell` in `services/portfolio.py` read directly. Tests `test_weighted_average_on_second_buy`, `test_partial_sell_keeps_avg_cost`, `test_full_sell_deletes_position`, `test_buy_fills_at_cache_price_and_records_snapshot` pass. Live run: buy 1.23456 AAPL at 190.07 gave cash 9765.34 (10000 - 1.2346 x 190.07), position avg_cost 190.07 |
-| 2 | Oversized buy returns 400 `insufficient_cash`, oversell or no position returns 400 `insufficient_shares`, with `{error, detail}` body and no state change | VERIFIED | Live run returned both bodies with 400. `test_insufficient_cash_leaves_state_unchanged`, `test_trade_insert_failure_rolls_back_cash_and_position`, `test_oversell_400_and_state_unchanged` pass. Reads precede writes inside the one `db.write()` transaction |
-| 3 | ` aapl ` accepted as AAPL; malformed ticker 400 `invalid_ticker`; qty 0/negative/NaN 400 `invalid_quantity`; 1.23456 stored 1.2346; off-watchlist ticker trades; Massive no-quote 404 `unknown_ticker`, upstream failure 502 `market_unavailable` | VERIFIED | `tickers.py` read. Live run: padded lowercase ticker stored as AAPL, quantity stored 1.2346. `ensure_price` maps `BadResponse`/`HTTPError` to 502 with a generic detail (upstream text only logged) and `validate_ticker` False to 404. Tests `test_unknown_ticker_404`, `test_massive_bad_response_502_generic`, `test_massive_http_error_502_generic`, `test_off_watchlist_ticker_trades` pass |
-| 4 | `GET /api/portfolio` returns cash, total value, unrealized P&L and per-position fields that match a hand calculation, including a sale at a loss | VERIFIED for priced positions; PARTIAL for unpriced (see CR-01) | `test_loss_scenario_hand_calculated` and `test_get_portfolio_hand_loss_over_http`: cash 8250.0, total 9600.0, unrealized -300.0, pct_change -0.181818. Live response shape matches. `total_unrounded` is the single valuation helper used by both `get_portfolio` and `record_snapshot`. The avg_cost fallback for an uncached held ticker is an accuracy gap |
-| 5 | `GET /api/portfolio/history` returns the last 24 h oldest first; a snapshot appears right after each trade and about every 30 s; stopping the server exits cleanly | VERIFIED except real-signal shutdown (human item) | Live run: startup row 08:30:42, post-trade row 08:30:48, tick row 08:31:12 (about 30 s after the startup row), oldest first. `get_history` filters `recorded_at >= now - 24h` in SQL. Window test `test_history_window_excludes_25h_and_includes_23h` passes. Shutdown ordering (task cancelled and awaited, then source stop, then db close) is in `main.py` and covered by `test_shutdown_stops_source_after_snapshot_task_done`, `test_db_init_failure_stops_source_and_closes_db`, `test_failed_source_start_creates_no_task_and_closes_db`. A real Ctrl+C was not exercised |
+| 1 | Buy lowers cash by qty x cache price, creates a position; second buy weighted avg_cost; partial sell keeps avg_cost; full sell deletes row | VERIFIED | `apply_buy` / `apply_sell` read directly (weighted average at :70-75, row delete at :99-100); weighted-average, partial-sell and full-sell tests in the passing suite |
+| 2 | Oversized buy 400 `insufficient_cash`; oversell or no position 400 `insufficient_shares`; `{error, detail}` body; no state change | VERIFIED | Reads precede writes inside one `db.write()` transaction; `AppError` raised before any write; state-unchanged and rollback tests pass |
+| 3 | Padded lowercase ticker accepted; malformed 400 `invalid_ticker`; qty 0/negative 400 `invalid_quantity`; 1.23456 stored 1.2346; off-watchlist tradable; Massive no-quote 404, upstream failure 502 | VERIFIED | `normalize_ticker` / `normalize_quantity` called first in `execute_trade`; `ensure_price` maps Massive outcomes; unknown-ticker, 502-generic and off-watchlist tests pass; earlier live run confirmed stored 1.2346 |
+| 4 | `GET /api/portfolio` cash, total value, unrealized P&L and per-position fields match a hand calculation including a sale at a loss | VERIFIED | `get_portfolio` uses the single `total_unrounded` / `value_position` valuation; `test_loss_scenario_hand_calculated` and `test_get_portfolio_hand_loss_over_http` pass. The CR-01 partial is now closed: an unpriced held ticker yields a contract 502 instead of a fabricated price |
+| 5 | History is last 24 h oldest first; snapshot right after each trade and about every 30 s; clean stop | VERIFIED except real-signal shutdown | `get_history` filters in SQL, `ORDER BY recorded_at ASC`; snapshot now committed with the trade; `snapshot_loop` every 30 s with `Exception`-only catch; `main.py` finally cancels and awaits the task, then `source.stop()`, then `db.close()`; shutdown tests pass (14 targeted tests incl. `test_shutdown.py`). Real Ctrl+C not exercised (human item) |
 
-**Score:** 4/5 criteria fully verified; SC4 partial on the CR-01 edge; 1 behavior-unverified item (real-signal shutdown).
+**Score:** 5/5 criteria verified in code and tests; 1 behavior-unverified item (real-signal shutdown, routed to human).
 
-### Plan must-haves not covered by the roadmap SCs
+### Required Artifacts and Key Links
 
-| Truth | Status | Evidence |
-|-------|--------|----------|
-| Each accepted trade inserts exactly one snapshot after commit; a rejected trade inserts none | VERIFIED | `execute_trade` calls `record_snapshot` after the write block; `test_rejected_trade_writes_no_snapshot`, live run |
-| Trade route and later chat share `execute_trade` | VERIFIED | `routes/portfolio.py` calls `services.portfolio.execute_trade`. `test_route_calls_shared_execute_trade` is an identity check only (IN-10), but the code is a direct call |
-| Unknown path, wrong method, missing field return `{error, detail}` | VERIFIED | `errors.py` has three handlers; `test_errors.py` passes. Unhandled exceptions are not covered (WR-02) |
-| `sync_tracked` restored and necessary | VERIFIED | `tracking.py`; called in `finally` in `execute_trade`; SUMMARY mutation evidence matches tests `test_sync_tracked_drops_fully_sold_offwatchlist_ticker`, `test_rejected_new_ticker_is_untracked` |
-| Snapshot loop survives a failing snapshot | VERIFIED | `snapshot_loop` catches `Exception` only, so `CancelledError` still ends it. Test `test_loop_survives_failing_snapshot` passes |
-
-### Key Link Verification
-
-The tool reported "target not referenced" for 02-02 and 02-03 because those targets were created in the same wave. Confirmed in code:
-
-| From | To | Via | Status |
-|------|----|-----|--------|
-| `routes/portfolio.py` | `services/portfolio.py` | imports and calls `execute_trade`, `get_portfolio`, `get_history` with `request.app.state` db, cache, source | WIRED |
-| `services/portfolio.py` | `database.py` | reads via `db.query` (reader connection), writes via `db.write()` | WIRED |
-| `main.py` | `services/snapshots.py` | `asyncio.create_task(snapshots.snapshot_loop(db, cache, snapshots.INTERVAL_SECONDS))` after `source.start` | WIRED |
-| `services/snapshots.py` | `services/portfolio.py` | `record_snapshot` awaited in the loop, no write block of its own | WIRED |
-| `main.py` | market source | `source.stop()` in `finally`, after the task is cancelled and awaited, before `db.close()` | WIRED |
-| `main.py` | `errors.py`, `routes/portfolio.py` | `register_handlers(app)`, `include_router(portfolio.router)` | WIRED |
+All artifacts from the earlier report still exist and are wired (routes to services, services to `db.query` / `db.write()`, `main.py` to `snapshot_loop` and `register_handlers`). The regression check found no change except the intended edits in `portfolio.py` and `errors.py`. `git status` shows no uncommitted changes under `backend/app` or `backend/tests`. `git diff` for the market package was reported empty by the plans.
 
 ### Data-Flow Trace (Level 4)
 
 | Artifact | Data | Source | Real data | Status |
 |----------|------|--------|-----------|--------|
-| `GET /api/portfolio` | positions, cash | `db.query` on `positions`, `users_profile`; price from `PriceCache` | Yes (live run) | FLOWING, with the avg_cost fallback for uncached tickers (CR-01) |
-| `GET /api/portfolio/history` | snapshots | `portfolio_snapshots` rows | Yes (3 rows in live run) | FLOWING |
+| `GET /api/portfolio` | positions, cash, prices | `db.query` plus `PriceCache`; missing price now raises instead of substituting | Yes | FLOWING |
+| `GET /api/portfolio/history` | snapshots | `portfolio_snapshots` rows written by trade path and loop | Yes | FLOWING |
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Full suite | `uv run --extra dev pytest -q` | 288 passed in 7.40 s | PASS |
+| Full suite | `uv run --extra dev pytest -q` (backend/) | 296 passed in 8.80 s | PASS |
 | Lint | `uv run --extra dev ruff check app/ tests/` | All checks passed | PASS |
-| Live buy, portfolio, history, rejections | uvicorn on port 8765, temp `DB_PATH`, simulator; curl | All responses as specified; log shows 200, 200, 200, 400, 400, 200 | PASS |
-| 30 s snapshot tick | History re-read after 32 s | New row at about +30 s | PASS |
-| CR-01 reproduction | Script: buy AAPL, `cache.remove`, `record_snapshot`, `get_portfolio` | `current_price 200.0 total_value 10000.0`; persisted snapshots `[10000.0, 10000.0]` (valued at cost basis with no price) | CONFIRMED defect |
-| Clean Ctrl+C shutdown | not possible here | I terminated the process with taskkill | SKIP, human item |
+| Gap-closure tests plus shutdown | named tests for CR-01, WR-01, WR-02, WR-03 and `tests/api/test_shutdown.py` | 14 passed | PASS |
+| Debt markers | grep `TBD|FIXME|XXX` under `backend/app` | none | PASS |
+| Clean Ctrl+C shutdown | requires a real console | not possible here | SKIP, human item |
 
-The server and temp files were cleaned up afterwards (no listener on port 8765).
+The known flaky `test_latest_snapshot_matches_valuation` (Windows clock resolution, recorded in `deferred-items.md`) did not fail in this run.
 
 ### Probe Execution
 
@@ -117,64 +112,32 @@ No probes declared in the plans and none exist under `scripts/*/tests/`. Step sk
 
 ### Requirements Coverage
 
-All 19 phase IDs are declared in the PLAN frontmatter (02-01: API-01, API-02, TRADE-01..10, SNAP-02, TEST-02; 02-02: PORT-01..03, TEST-02; 02-03: FOUND-05, SNAP-01) and match ROADMAP and REQUIREMENTS.md. No orphans: every Phase 2 row in REQUIREMENTS.md is claimed by a plan.
+All 19 phase requirement IDs (FOUND-05, API-01, API-02, TRADE-01..10, PORT-01..03, SNAP-01, SNAP-02, TEST-02) are claimed by plans 02-01 to 02-05 and implemented; no orphans. FOUND-05 is satisfied apart from the real-signal check.
 
-| Requirement | Source Plan | Status | Evidence |
-|-------------|-------------|--------|----------|
-| FOUND-05 | 02-03 | SATISFIED (real-signal shutdown is a human item) | `main.py` finally order; shutdown tests |
-| API-01 | 02-01 | SATISFIED for handled errors; WR-02 gap for unhandled exceptions | `errors.py`, `test_errors.py` |
-| API-02 | 02-01 | SATISFIED | `STATUS` map matches the spec exactly; test_status_map_values |
-| TRADE-01 | 02-01 | SATISFIED | live run, tracer test |
-| TRADE-02 | 02-01 | SATISFIED | `normalize_ticker`; live run |
-| TRADE-03 | 02-01 | SATISFIED | `normalize_quantity`; live run (1.2346) |
-| TRADE-04 | 02-01 | SATISFIED | live 400; state-unchanged tests. Sub-cent tolerance (WR-04) noted |
-| TRADE-05 | 02-01 | SATISFIED | live 400; oversell and no-position tests |
-| TRADE-06 | 02-01 | SATISFIED | weighted-average tests |
-| TRADE-07 | 02-01 | SATISFIED | full-sell test, fractional dust test |
-| TRADE-08 | 02-01 | SATISFIED | one `db.write()` transaction; rollback test with injected insert failure |
-| TRADE-09 | 02-01 | SATISFIED | off-watchlist test; Massive 404/502 mapped |
-| TRADE-10 | 02-01 | SATISFIED | single `execute_trade` used by the route |
-| PORT-01 | 02-02 | SATISFIED | live response shape; tests |
-| PORT-02 | 02-02 | SATISFIED for priced positions; CR-01 for unpriced | hand-calculated tests |
-| PORT-03 | 02-02 | SATISFIED | window and ordering tests; live run |
-| SNAP-01 | 02-03 | SATISFIED for tick cadence; CR-01 affects row value when prices are missing | live 30 s tick; loop tests |
-| SNAP-02 | 02-01 | SATISFIED | live post-trade row; tests |
-| TEST-02 | 02-01, 02-02 | SATISFIED | hand-calculated buy, sell, weighted average, full and partial sell, oversell, insufficient cash and sell-at-loss tests |
+Housekeeping warning (not a goal gap): `.planning/REQUIREMENTS.md` still shows many Phase 2 rows as unchecked with traceability status "Gaps Found" (FOUND-05, API-02, TRADE-02..07, TRADE-09, TRADE-10, PORT-03). These are stale from the earlier verification and should be flipped to Complete by the orchestrator when the phase is closed (FOUND-05 after the human check).
 
 ### Code Review Findings Weighed Against the Goal
 
-| ID | Finding | Verdict for "accurate portfolio and history" |
-|----|---------|----------------------------------------------|
-| CR-01 | avg_cost fallback valued and persisted | Reproduced, so it is recorded as the one gap. It is reachable only with a held ticker and no cached price (Massive startup failure or outage). It was a deliberate plan decision (A2), so the developer may accept it via override, but the persisted history becomes wrong for up to 24 h |
-| WR-01 | Snapshot failure after commit gives 500 on an executed trade, and a retry double-executes | Real by code reading (`record_snapshot` is outside any try block). Rare, because a snapshot insert failing right after a successful trade write is unlikely. Warning; fix by writing the snapshot in the trade transaction |
-| WR-02 | No catch-all handler | Real by code reading; violates API-01 for unexpected failures only. Warning |
-| WR-03 | A cached price of 0.0 is accepted at fill and later divides by zero | Real by code reading (`price is None` is the only check, `value_position` divides by `avg_cost`). Needs a source publishing 0.0, so unlikely. Warning |
-| WR-04 | 1e-6 overdraft tolerance, cash never rounded to cents | Real by code reading. Cash can go to about -0.000001; no money-rule spec exists. Warning |
-| WR-05 | `sync_tracked` outside the lock, correctness rests on "no await" | Safe today, fragile later (Phase 3 and 6 add callers). Warning |
-| WR-06 | Overspend test cannot fail if the lock is removed | Test-quality gap. The lock is not independently proven, but no roadmap criterion depends on it. Warning |
-| IN-01..10 | Cleanup items | Informational. IN-08 (unbounded snapshot growth) matches HIST-01, already deferred to v2 |
+| ID | Finding | Verdict |
+|----|---------|---------|
+| WR-01 (re-review) | A held ticker that can never be priced leaves `GET /api/portfolio` at 502 and the position unsellable (Massive only) | Real by code reading (`validate_ticker` False raises `unknown_ticker` on sell). Reachable only with Massive delisting or dropped data; recorded open in 02-REVIEW-DISPOSITION and accepted as AR-02-05. Recovery is reset (Phase 3). Deferred, not a Phase 2 success-criterion failure |
+| IN-01 | Price-validity guard only on the fill path (0 or NaN held price) | Not reachable today (simulator positive, parser drops falsy prices). Info, deferred |
+| IN-02 | Traceback logged twice (handler plus uvicorn) | Cosmetic. Deferred |
+| IN-03 | Test hygiene (no-op commits, missing caplog assertion, narrow zero-price parametrization) | Test quality only. Deferred |
+
+Earlier deferred items WR-04, WR-05, WR-06 and IN-01 to IN-10 of the first review are unchanged. WR-05 and WR-06 should be revisited before Phase 3 and Phase 6 add callers of `execute_trade`.
 
 ### Anti-Patterns Found
 
-No TBD, FIXME or XXX markers under `backend/app`. No stub implementations. The one substantive anti-pattern is the silent fallback in `value_position` (CR-01). The stray `NUL` file in the repo root is outside this phase.
+None blocking. No TBD, FIXME or XXX markers under `backend/app`; no stub implementations. The avg_cost fallback anti-pattern is removed.
 
 ### Human Verification Required
 
-1. **Real Ctrl+C shutdown.** From `backend/`, run `uv run uvicorn app.main:app`, buy once with curl, GET `/api/portfolio/history`, press Ctrl+C. Expected: the log ends with application shutdown complete and no traceback. Why human: I could start the server and exercise the API, but not deliver a console SIGINT on Windows; shutdown ordering is otherwise covered only through TestClient.
+1. **Real Ctrl+C shutdown.** From `backend/`, run `uv run uvicorn app.main:app`, buy once with curl, GET `/api/portfolio/history`, press Ctrl+C. Expected: the log ends with application shutdown complete and no traceback. Why human: a console SIGINT on Windows cannot be delivered by this agent; shutdown ordering is covered only through TestClient lifespan tests with spies.
 
 ### Gaps Summary
 
-The phase delivers its stated behavior: trades, the error contract, portfolio reads, 24 h history and the 30 s snapshot task all work end to end against a live process, and the 288-test suite and ruff pass. One gap blocks calling the history and portfolio "accurate" without qualification. CR-01: with a held ticker missing from the price cache, the portfolio shows cost basis as a live price and the snapshot task persists that wrong total. I reproduced it. It follows a documented plan assumption, so the choice is the developer's: close it with a small fix plan (skip snapshots while prices are missing, stop presenting avg_cost as a quote), or accept it with an override such as the one below. If accepted, the status becomes `human_needed` for the Ctrl+C check only.
-
-```yaml
-overrides:
-  - must_have: "A user can read an accurate portfolio and value history"
-    reason: "Held ticker without a cached price is valued at avg_cost by design (assumption A2); to be revisited if Massive outages matter"
-    accepted_by: "{name}"
-    accepted_at: "{ISO timestamp}"
-```
-
-The review warnings WR-01 to WR-06 are not blocking criteria, but WR-01, WR-02 and WR-05 are cheap to fix before Phase 3 and Phase 6 add more callers of `execute_trade`.
+No gaps. CR-01, WR-01, WR-02 and WR-03 are closed in the code and pinned by passing tests, the suite is green at 296 and lint is clean. The status is `human_needed` solely because of the manual Ctrl+C check; the open code-review items (unpriceable held ticker, IN-01 to IN-03) are recorded and deferred to later phases.
 
 ---
 
