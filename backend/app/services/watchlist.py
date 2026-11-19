@@ -64,3 +64,23 @@ async def add_ticker(db: Database, cache: PriceCache, source: MarketDataSource, 
     finally:
         await sync_tracked(db, source)
     return {"ticker": ticker}
+
+
+async def remove_ticker(
+    db: Database, cache: PriceCache, source: MarketDataSource, raw: str
+) -> dict:
+    """Remove a ticker from the watchlist; a held ticker keeps streaming.
+
+    The cache argument keeps the call shape the same as add_ticker.
+    """
+    ticker = normalize_ticker(raw)
+    try:
+        async with db.write() as conn:
+            if not _on_list(conn, ticker):
+                raise AppError("not_in_watchlist", f"{ticker} is not on the watchlist")
+            conn.execute(
+                "DELETE FROM watchlist WHERE user_id = ? AND ticker = ?", (DEFAULT_USER, ticker)
+            )
+    finally:
+        await sync_tracked(db, source)
+    return {"ticker": ticker}
