@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Backend Skeleton and Database** - FastAPI app on uv that creates and seeds SQLite at startup and reports healthy (completed 2026-11-18)
 - [x] **Phase 2: Portfolio, Trading and Snapshots** - Market-order trades, portfolio valuation, value history and the 30-second snapshot task (completed 2026-11-19)
-- [ ] **Phase 3: Watchlist and Reset** - Add, remove and list watchlist tickers with price tracking, and one-call portfolio reset
+- [x] **Phase 3: Watchlist and Reset** - Add, remove and list watchlist tickers with price tracking, and one-call portfolio reset
 - [ ] **Phase 4: Live Price Stream** - `GET /api/stream/prices` SSE wired to the price cache for the watchlist and open positions
 - [ ] **Phase 5: Trading Terminal Frontend** - Static Next.js terminal served by FastAPI: header, watchlist, charts, heatmap, positions, trade bar, reset
 - [ ] **Phase 6: AI Chat** - Chat panel and `/api/chat`: mock mode first, then the real Anthropic gateway with the structured-output fallback chain
@@ -139,7 +139,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 |-------|----------------|--------|-----------|
 | 1. Backend Skeleton and Database | 3/3 | Complete    | 2026-11-18 |
 | 2. Portfolio, Trading and Snapshots | 5/5 | Complete    | 2026-11-19 |
-| 3. Watchlist and Reset | 2/2 | In Progress | - |
+| 3. Watchlist and Reset | 2/2 | Complete | 2026-11-19 |
 | 4. Live Price Stream | 0/TBD | Not started | - |
 | 5. Trading Terminal Frontend | 0/TBD | Not started | - |
 | 6. AI Chat | 0/TBD | Not started | - |
