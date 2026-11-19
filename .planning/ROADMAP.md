@@ -77,9 +77,9 @@ Plans:
   2. `POST /api/watchlist` adds a valid new ticker (it then appears with a price), a repeat add returns 400 `duplicate_watchlist`, a malformed ticker returns 400 `invalid_ticker`, and `DELETE /api/watchlist/{ticker}` removes a ticker or returns 400 `not_in_watchlist`; add and remove each go through one service function that the chat flow will reuse
   3. After removing a watchlist ticker that has an open position, the position remains and `GET /api/portfolio` still shows a live price for it; removing a ticker with no position stops tracking it, so its price leaves the cache
   4. Given some trades, an extra watchlist ticker, and a `chat_messages` row inserted directly in the database (chat endpoints arrive in Phase 6), `POST /api/portfolio/reset` returns cash to $10,000 and leaves no positions, trades, snapshots or chat messages, and the watchlist is exactly the ten defaults with price tracking matching
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 - [x] 03-01-PLAN.md
-- [ ] 03-02-PLAN.md
+- [x] 03-02-PLAN.md
 
 ### Phase 4: Live Price Stream
 **Goal**: Clients receive live prices for the watchlist and open positions over a single SSE connection
@@ -139,7 +139,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 |-------|----------------|--------|-----------|
 | 1. Backend Skeleton and Database | 3/3 | Complete    | 2026-11-18 |
 | 2. Portfolio, Trading and Snapshots | 5/5 | Complete    | 2026-11-19 |
-| 3. Watchlist and Reset | 1/2 | In Progress | - |
+| 3. Watchlist and Reset | 2/2 | In Progress | - |
 | 4. Live Price Stream | 0/TBD | Not started | - |
 | 5. Trading Terminal Frontend | 0/TBD | Not started | - |
 | 6. AI Chat | 0/TBD | Not started | - |

@@ -70,8 +70,8 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Reset
 
-- [ ] **RESET-01**: `POST /api/portfolio/reset` sets cash to `10000.0` and deletes all positions, trades and portfolio snapshots
-- [ ] **RESET-02**: Reset restores the ten default watchlist tickers (removing any others) and updates price tracking to match
+- [x] **RESET-01**: `POST /api/portfolio/reset` sets cash to `10000.0` and deletes all positions, trades and portfolio snapshots
+- [x] **RESET-02**: Reset restores the ten default watchlist tickers (removing any others) and updates price tracking to match
 
 ### Live Prices (SSE)
 
@@ -105,7 +105,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [ ] **CHAT-05**: A watchlist add of a ticker already on the watchlist, or a remove of one not on it, is reported `failed` with an error and does not fail the whole reply
 - [ ] **CHAT-06**: The user message (actions `null`) and the assistant message (with its actions JSON) are stored in `chat_messages`
 - [ ] **CHAT-07**: With `LLM_MOCK=true`, matching is case-insensitive and in this order: a message containing "buy" returns a buy of 1 AAPL; otherwise a message containing the whole word "add" followed by a ticker-shaped token (1-5 characters from A-Z, `.`, `-`) returns a watchlist add of that token uppercased; any other message returns a fixed text reply
-- [ ] **CHAT-08**: A portfolio reset clears the chat history
+- [x] **CHAT-08**: A portfolio reset clears the chat history
 
 ### LLM
 
@@ -199,8 +199,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | WATCH-05 | Phase 3 | Complete |
 | WATCH-06 | Phase 3 | Complete |
 | WATCH-07 | Phase 3 | Complete |
-| RESET-01 | Phase 3 | Pending |
-| RESET-02 | Phase 3 | Pending |
+| RESET-01 | Phase 3 | Complete |
+| RESET-02 | Phase 3 | Complete |
 | SSE-01 | Phase 4 | Pending |
 | SSE-02 | Phase 4 | Pending |
 | SSE-03 | Phase 4 | Pending |
@@ -225,7 +225,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CHAT-05 | Phase 6 | Pending |
 | CHAT-06 | Phase 6 | Pending |
 | CHAT-07 | Phase 6 | Pending |
-| CHAT-08 | Phase 3 | Pending |
+| CHAT-08 | Phase 3 | Complete |
 | LLM-01 | Phase 6 | Pending |
 | LLM-02 | Phase 6 | Pending |
 | LLM-03 | Phase 6 | Pending |
