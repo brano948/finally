@@ -4,6 +4,7 @@ Rule: inside a `db.write()` block every read goes through the yielded conn,
 and in each apply function all reads run before any write.
 """
 
+import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
@@ -15,6 +16,8 @@ from app.market import MarketDataSource, PriceCache
 from app.services.pricing import ensure_price
 from app.services.tickers import normalize_quantity, normalize_ticker
 from app.services.tracking import sync_tracked
+
+logger = logging.getLogger(__name__)
 
 SIDES = ("buy", "sell")
 EPSILON = 1e-6
@@ -171,12 +174,30 @@ def get_history(db: Database) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def unpriced_tickers(cache: PriceCache, fetch: Callable[[str, tuple], list]) -> list[str]:
+    """Held tickers that have no cached price."""
+    rows = fetch(POSITIONS_SQL, (DEFAULT_USER,))
+    return [r["ticker"] for r in rows if cache.get_price(r["ticker"]) is None]
+
+
+def insert_snapshot(conn, cache: PriceCache) -> None:
+    """Insert one snapshot row, or log and skip while a held ticker is unpriced."""
+
+    def fetch(sql, params):
+        return conn.execute(sql, params).fetchall()
+
+    missing = unpriced_tickers(cache, fetch)
+    if missing:
+        logger.warning("snapshot skipped, no price for held tickers: %s", ", ".join(missing))
+        return
+    conn.execute(
+        "INSERT INTO portfolio_snapshots (id, user_id, total_value, recorded_at) "
+        "VALUES (?, ?, ?, ?)",
+        (new_id(), DEFAULT_USER, total_unrounded(cache, fetch), now()),
+    )
+
+
 async def record_snapshot(db: Database, cache: PriceCache) -> None:
-    """Insert one portfolio_snapshots row valued inside the write block."""
+    """Write one portfolio_snapshots row inside the write block."""
     async with db.write() as conn:
-        total = total_unrounded(cache, lambda sql, p: conn.execute(sql, p).fetchall())
-        conn.execute(
-            "INSERT INTO portfolio_snapshots (id, user_id, total_value, recorded_at) "
-            "VALUES (?, ?, ?, ?)",
-            (new_id(), DEFAULT_USER, total, now()),
-        )
+        insert_snapshot(conn, cache)

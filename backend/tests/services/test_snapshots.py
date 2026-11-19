@@ -62,6 +62,17 @@ async def test_snapshot_with_no_positions_equals_cash(db, cache):
     assert row["total_value"] == pytest.approx(10000.0, abs=0.01)
 
 
+async def test_snapshot_skipped_when_held_ticker_unpriced(db, cache):
+    db.conn.execute(
+        "INSERT INTO positions (id, user_id, ticker, quantity, avg_cost, updated_at) "
+        "VALUES ('p1', 'default', 'AAPL', 10, 100.0, '2026-01-01T00:00:00+00:00')"
+    )
+    db.conn.commit()
+    before = count_rows(db)
+    await real_record(db, cache)
+    assert count_rows(db) == before
+
+
 async def test_rows_ordered_by_recorded_at(db, cache):
     before = count_rows(db)
     task = asyncio.create_task(snapshot_loop(db, cache, 0.01))
