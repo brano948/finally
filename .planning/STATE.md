@@ -1,18 +1,18 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 3
-current_phase_name: Watchlist and Reset
+current_phase: 02
+current_phase_name: Portfolio, Trading and Snapshots
 status: executing
-stopped_at: Phase 1 complete, ready to plan Phase 2
-last_updated: "2026-11-19T00:12:47.857Z"
-last_activity: 2026-11-18
-last_activity_desc: Phase 1 complete, transitioned to Phase 2
-state_head: 37dd3384d89da0bbe6bddc3277722d7312139547
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-11-19T08:02:39.997Z"
+last_activity: 2026-11-19
+last_activity_desc: Phase 02 execution started
+state_head: 82c42f3b59ee84086352e984f8e026aac0ff0639
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 8
-  completed_plans: 3
+  completed_plans: 4
   percent: 14
 ---
 
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 
 ## Current Position
 
-Phase: 3 (Watchlist and Reset) — READY TO EXECUTE
-Plan: Not started
+Phase: 02 (Portfolio, Trading and Snapshots) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-11-18 — Phase 1 complete, transitioned to Phase 2
+Last activity: 2026-11-19 — Phase 02 execution started
 
 Progress: [█░░░░░░░░░] 14%
 
@@ -59,6 +59,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 01 P01 | 15 min | 3 tasks | 14 files |
 | Phase 01 P02 | 5min | 3 tasks | 6 files |
 | Phase 01 P03 | 15min | 3 tasks | 2 files |
+| Phase 02 P01 | 25min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,9 @@ Recent decisions affecting current work:
 - [Phase 01]: users_profile gains user_id NOT NULL DEFAULT 'default' (decision D1); all six tables carry it
 - [Phase 01]: sqlite3 autocommit=True with explicit BEGIN/COMMIT/ROLLBACK; seed rolls back on error
 - [Phase 01]: Plan 01-03 adds tests and docs only; lifespan from 01-01 unchanged and proven by 10 health tests plus a failed-start mutation check
+- [Phase 02]: Trade success returns HTTP 200 with id, ticker, side, quantity, price, executed_at (A5, costly to change); trades are not idempotent (A9)
+- [Phase 02]: Massive BadResponse and urllib3 HTTPError map to 502 market_unavailable with a generic detail; upstream text logged only
+- [Phase 02]: Inside db.write() all reads go through conn and precede writes; sync_tracked runs in a finally after the write block; snapshot is a separate transaction after commit (A7)
 
 ### Pending Todos
 
@@ -99,6 +103,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-18T19:59:03.246Z
-Stopped at: Phase 1 complete, ready to plan Phase 2
+Last session: 2026-11-19T08:02:39.666Z
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None
