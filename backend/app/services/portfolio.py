@@ -46,7 +46,7 @@ async def execute_trade(
     try:
         async with db.write() as conn:
             price = cache.get_price(ticker)
-            if price is None:
+            if price is None or price <= 0:
                 raise AppError("market_unavailable", f"no price for {ticker}, retry")
             (apply_buy if side == "buy" else apply_sell)(conn, ticker, quantity, price)
             trade = insert_trade(conn, ticker, side, quantity, price)

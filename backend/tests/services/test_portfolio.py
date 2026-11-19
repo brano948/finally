@@ -258,6 +258,17 @@ async def test_unpriced_other_holding_trade_succeeds_without_snapshot(
     assert "snapshot skipped" in caplog.text
 
 
+async def test_zero_cached_price_rejected_without_state_change(db, cache, source):
+    """WR-03: a fill at a zero cached price is rejected before any write."""
+    cache.update("AAPL", 0.0)
+    with pytest.raises(AppError) as exc:
+        await trade(db, cache, source, "buy", 10)
+    assert exc.value.code == "market_unavailable"
+    assert cash(db) == pytest.approx(10000.0)
+    assert trade_count(db) == 0
+    assert position(db) is None
+
+
 async def test_sync_tracked_drops_fully_sold_offwatchlist_ticker(db, cache, source):
     await trade(db, cache, source, "buy", 1, ticker="PYPL")
     assert "PYPL" in source.get_tickers()

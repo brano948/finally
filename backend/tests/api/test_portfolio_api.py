@@ -151,3 +151,10 @@ def test_rejected_new_ticker_untracked_over_http(frozen_client):
     assert response.status_code == 400
     assert response.json()["error"] == "insufficient_cash"
     assert "PYPL" not in frozen_client.app.state.source.get_tickers()
+
+
+def test_zero_cached_price_buy_502(frozen_client):
+    frozen_client.app.state.cache.update("AAPL", 0.0)
+    response = post_trade(frozen_client)
+    assert response.status_code == 502
+    assert response.json()["error"] == "market_unavailable"
