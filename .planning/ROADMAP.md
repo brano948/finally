@@ -90,7 +90,14 @@ Plans:
   2. Every ticker entry carries `price`, `previous_price`, `timestamp`, `direction` and `daily_change_percent`, and each event carries `market_closed`, which stays `false` on the simulator
   3. A held ticker removed from the watchlist, and an off-watchlist ticker that was traded, keep appearing in the stream; a removed ticker with no position disappears from it
   4. With a stale Massive source (test clock), `market_closed` becomes `true` only after no price has changed for more than 60 seconds
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md - Mount the stream router in create_app (cache and source on app.state), prove the first batched event in-process and with a live curl on port 8001, README stream note
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-02-PLAN.md - Tracked-set behaviour through the mounted stream, and the 60 second Massive market_closed boundary with the real cache clock
 
 ### Phase 5: Trading Terminal Frontend
 **Goal**: A user opens `http://localhost:8000` and sees a dark, data-dense terminal with live prices that they can trade from, without any chat yet
@@ -140,7 +147,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 1. Backend Skeleton and Database | 3/3 | Complete    | 2026-11-18 |
 | 2. Portfolio, Trading and Snapshots | 5/5 | Complete    | 2026-11-19 |
 | 3. Watchlist and Reset | 2/2 | Complete | 2026-11-19 |
-| 4. Live Price Stream | 0/TBD | Not started | - |
+| 4. Live Price Stream | 0/2 | Not started | - |
 | 5. Trading Terminal Frontend | 0/TBD | Not started | - |
 | 6. AI Chat | 0/TBD | Not started | - |
 | 7. Container, Scripts and E2E | 0/TBD | Not started | - |
