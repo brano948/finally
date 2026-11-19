@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
 from app.services.portfolio import execute_trade, get_history, get_portfolio
+from app.services.reset import reset_portfolio
 
 router = APIRouter(prefix="/api/portfolio")
 
@@ -35,3 +36,10 @@ async def trade(body: TradeRequest, request: Request) -> dict:
     return await execute_trade(
         state.db, state.cache, state.source, body.ticker, body.quantity, body.side
     )
+
+
+@router.post("/reset")
+async def post_reset(request: Request) -> dict:
+    """Return the account to its starting state through the shared service function."""
+    state = request.app.state
+    return await reset_portfolio(state.db, state.source)
