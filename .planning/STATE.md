@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Portfolio, Trading and Snapshots
-status: executing
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2026-11-19T11:49:44.013Z"
+status: verifying
+stopped_at: Completed 02-05-PLAN.md
+last_updated: "2026-11-19T12:00:08.908Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 02 execution started
-state_head: 0ae56dc7e09566578338b38767d78934a755f399
+state_head: 67e0e3f1b2ba93b44ddb402a93d04afd25be125e
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 10
-  completed_plans: 7
+  completed_plans: 8
   percent: 14
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 
 Phase: 02 (Portfolio, Trading and Snapshots) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-19 — Phase 02 execution started
 
 Progress: [█░░░░░░░░░] 14%
@@ -63,6 +63,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 02 P02 | 10 min | 3 tasks | 6 files |
 | Phase 02 P03 | 12 min | 3 tasks | 5 files |
 | Phase 02 P04 | 3 min | 2 tasks | 5 files |
+| Phase 02 P05 | 12 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,9 @@ Recent decisions affecting current work:
 - [Phase 02]: frozen_client waits for the startup snapshot row and sets INTERVAL_SECONDS to 3600.0 so snapshot count deltas stay exact (02-03)
 - [Phase 02]: 02-04: value_position raises market_unavailable (502) for an unpriced held ticker; supersedes assumption A2 (avg_cost valuation) — Never present cost basis as a live price
 - [Phase 02]: 02-04: insert_snapshot skips and warns while any held ticker is unpriced, checked before valuation — One guard serves the snapshot loop now and the trade path in 02-05
+- [Phase 02]: 02-05: execute_trade writes the snapshot inside the trade transaction; supersedes A7 — One commit covers the trade and its snapshot; a snapshot failure rolls back the trade (WR-01)
+- [Phase 02]: 02-05: fill rejects a cached price of zero or less with market_unavailable — Keeps avg_cost positive so pct_change cannot divide by zero (WR-03)
+- [Phase 02]: 02-05: unhandled exceptions return internal_error 500 with fixed detail; traceback logged only — No internal detail in the body (WR-02); STATUS unchanged
 
 ### Pending Todos
 
@@ -100,6 +104,7 @@ None yet.
 - [Phase 7] Podman port forwarding to `localhost:8000` on Windows/WSL is unreliable; may need a documented workaround (DEPLOY-06)
 - [Repo] An untracked file named `NUL` at the repo root is a Windows reserved name and can break `git add -A`; delete it (`rm ./NUL` from Git Bash) or stage files by explicit path
 - [All] An uncommitted prior implementation sits in the working tree; consult it but do not assume it is correct (`.planning/codebase/`)
+- Pre-existing flaky test test_latest_snapshot_matches_valuation (equal recorded_at ordering); see deferred-items.md
 
 ## Deferred Items
 
@@ -111,6 +116,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-19T11:49:43.793Z
-Stopped at: Completed 02-04-PLAN.md
+Last session: 2026-11-19T12:00:08.553Z
+Stopped at: Completed 02-05-PLAN.md
 Resume file: None

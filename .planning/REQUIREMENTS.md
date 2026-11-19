@@ -31,19 +31,19 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Error Contract
 
-- [ ] **API-01**: Every error response has the JSON body `{"error": "<code>", "detail": "<text>"}`
+- [x] **API-01**: Every error response has the JSON body `{"error": "<code>", "detail": "<text>"}`
 - [ ] **API-02**: Error codes map to HTTP status: `invalid_ticker`, `invalid_quantity`, `invalid_request` (malformed body), `insufficient_cash`, `insufficient_shares`, `duplicate_watchlist`, `not_in_watchlist` return 400; `unknown_ticker` returns 404; `market_unavailable` (Massive upstream failure) returns 502; `chat_unavailable` returns 503
 
 ### Trading
 
-- [ ] **TRADE-01**: `POST /api/portfolio/trade` with `{ticker, quantity, side}` (`side` is `buy` or `sell`) fills immediately at the current cache price (market order) and returns the executed trade
+- [x] **TRADE-01**: `POST /api/portfolio/trade` with `{ticker, quantity, side}` (`side` is `buy` or `sell`) fills immediately at the current cache price (market order) and returns the executed trade
 - [ ] **TRADE-02**: The ticker is trimmed and uppercased at the API boundary and must be 1-5 characters from A-Z, `.` or `-`; otherwise 400 `invalid_ticker`
 - [ ] **TRADE-03**: Quantity must be greater than 0 and is stored rounded to 4 decimals; otherwise 400 `invalid_quantity`
 - [ ] **TRADE-04**: A buy costing more than available cash is rejected with 400 `insufficient_cash` and changes no cash, position or trade rows
 - [ ] **TRADE-05**: A sell of more shares than held, including any sell with no position, is rejected with 400 `insufficient_shares`; short selling is never possible
 - [ ] **TRADE-06**: A buy sets `avg_cost` to the quantity-weighted average of old and new cost; a sell leaves `avg_cost` unchanged
 - [ ] **TRADE-07**: A sell of the entire held quantity deletes the position row
-- [ ] **TRADE-08**: Each trade's cash update, position upsert and trade insert run in one transaction under the write lock, so a failure part-way leaves no partial trade
+- [x] **TRADE-08**: Each trade's cash update, position upsert and trade insert run in one transaction under the write lock, so a failure part-way leaves no partial trade
 - [ ] **TRADE-09**: Any ticker with a price can be traded, not only watchlist tickers; with Massive, a ticker with no quote is rejected with 404 `unknown_ticker`
 - [ ] **TRADE-10**: REST trades and LLM-driven trades call the same `execute_trade` service function
 
@@ -56,7 +56,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 ### Snapshots
 
 - [x] **SNAP-01**: A background task writes a `portfolio_snapshots` row every 30 seconds
-- [ ] **SNAP-02**: A snapshot is also written immediately after each executed trade
+- [x] **SNAP-02**: A snapshot is also written immediately after each executed trade
 
 ### Watchlist
 
@@ -175,23 +175,23 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DB-03 | Phase 1 | Complete |
 | DB-04 | Phase 1 | Complete |
 | DB-05 | Phase 1 | Complete |
-| API-01 | Phase 2 | Gaps Found |
+| API-01 | Phase 2 | Complete |
 | API-02 | Phase 2 | Gaps Found |
-| TRADE-01 | Phase 2 | Gaps Found |
+| TRADE-01 | Phase 2 | Complete |
 | TRADE-02 | Phase 2 | Gaps Found |
 | TRADE-03 | Phase 2 | Gaps Found |
 | TRADE-04 | Phase 2 | Gaps Found |
 | TRADE-05 | Phase 2 | Gaps Found |
 | TRADE-06 | Phase 2 | Gaps Found |
 | TRADE-07 | Phase 2 | Gaps Found |
-| TRADE-08 | Phase 2 | Gaps Found |
+| TRADE-08 | Phase 2 | Complete |
 | TRADE-09 | Phase 2 | Gaps Found |
 | TRADE-10 | Phase 2 | Gaps Found |
 | PORT-01 | Phase 2 | Complete |
 | PORT-02 | Phase 2 | Complete |
 | PORT-03 | Phase 2 | Gaps Found |
 | SNAP-01 | Phase 2 | Complete |
-| SNAP-02 | Phase 2 | Gaps Found |
+| SNAP-02 | Phase 2 | Complete |
 | WATCH-01 | Phase 3 | Pending |
 | WATCH-02 | Phase 3 | Pending |
 | WATCH-03 | Phase 3 | Pending |
