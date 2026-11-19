@@ -49,9 +49,9 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Portfolio
 
-- [ ] **PORT-01**: `GET /api/portfolio` returns `cash_balance`, `total_value`, total unrealized P&L and a positions list; each position has `ticker`, `quantity`, `avg_cost`, `current_price`, `unrealized_pnl` and `pct_change`
-- [ ] **PORT-02**: `total_value = cash + sum(quantity × current_price)`; `unrealized_pnl = (current_price - avg_cost) × quantity`; `pct_change = (current_price - avg_cost) / avg_cost`
-- [ ] **PORT-03**: `GET /api/portfolio/history` returns portfolio snapshots from the last 24 hours as `{total_value, recorded_at}` items, oldest first
+- [x] **PORT-01**: `GET /api/portfolio` returns `cash_balance`, `total_value`, total unrealized P&L and a positions list; each position has `ticker`, `quantity`, `avg_cost`, `current_price`, `unrealized_pnl` and `pct_change`
+- [x] **PORT-02**: `total_value = cash + sum(quantity × current_price)`; `unrealized_pnl = (current_price - avg_cost) × quantity`; `pct_change = (current_price - avg_cost) / avg_cost`
+- [x] **PORT-03**: `GET /api/portfolio/history` returns portfolio snapshots from the last 24 hours as `{total_value, recorded_at}` items, oldest first
 
 ### Snapshots
 
@@ -128,7 +128,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 ### Testing
 
 - [x] **TEST-01**: `uv run --extra dev pytest` and `uv run --extra dev ruff check app/ tests/` pass; the suite includes a health route test and a fresh-database seed test
-- [ ] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
+- [x] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
 - [ ] **TEST-03**: Frontend tests cover the price-flash trigger on a price change and the portfolio calculations (heatmap percentages and totals)
 - [ ] **TEST-04**: Backend tests cover LLM reply parsing for valid schema shapes and malformed responses, and trade validation within the chat flow
 - [ ] **TEST-05**: Playwright E2E, run from the host against the container started by `test/compose.test.yml` with `LLM_MOCK=true`, checks fresh start: ten default tickers stream and cash shows $10,000
@@ -187,9 +187,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TRADE-08 | Phase 2 | Complete |
 | TRADE-09 | Phase 2 | Complete |
 | TRADE-10 | Phase 2 | Complete |
-| PORT-01 | Phase 2 | Pending |
-| PORT-02 | Phase 2 | Pending |
-| PORT-03 | Phase 2 | Pending |
+| PORT-01 | Phase 2 | Complete |
+| PORT-02 | Phase 2 | Complete |
+| PORT-03 | Phase 2 | Complete |
 | SNAP-01 | Phase 2 | Pending |
 | SNAP-02 | Phase 2 | Complete |
 | WATCH-01 | Phase 3 | Pending |
@@ -239,7 +239,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEPLOY-06 | Phase 7 | Pending |
 | DEPLOY-07 | Phase 7 | Pending |
 | TEST-01 | Phase 1 | Complete |
-| TEST-02 | Phase 2 | Pending |
+| TEST-02 | Phase 2 | Complete |
 | TEST-03 | Phase 5 | Pending |
 | TEST-04 | Phase 6 | Pending |
 | TEST-05 | Phase 7 | Pending |
