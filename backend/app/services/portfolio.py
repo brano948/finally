@@ -125,8 +125,10 @@ def insert_trade(conn, ticker: str, side: str, quantity: float, price: float) ->
 
 
 def value_position(row, cache: PriceCache) -> dict:
-    """Value one position at the cache price, falling back to avg_cost."""
-    price = cache.get_price(row["ticker"]) or row["avg_cost"]
+    """Value one position at the cache price; raise AppError when the cache has none."""
+    price = cache.get_price(row["ticker"])
+    if price is None:
+        raise AppError("market_unavailable", f"no price for {row['ticker']}, retry")
     value = row["quantity"] * price
     return {
         "ticker": row["ticker"],

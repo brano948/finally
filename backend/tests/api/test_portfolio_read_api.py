@@ -48,3 +48,12 @@ def test_get_portfolio_hand_loss_over_http(frozen_client):
     assert pos["avg_cost"] == pytest.approx(110.0)
     assert pos["current_price"] == pytest.approx(90.0)
     assert pos["pct_change"] == pytest.approx(-0.181818, abs=1e-6)
+
+
+def test_get_portfolio_unpriced_held_ticker_502(frozen_client):
+    post_trade(frozen_client, "buy", 1)
+    frozen_client.app.state.cache.remove("AAPL")
+
+    response = frozen_client.get("/api/portfolio")
+    assert response.status_code == 502
+    assert response.json()["error"] == "market_unavailable"

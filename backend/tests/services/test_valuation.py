@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.errors import AppError
 from app.services.portfolio import execute_trade, get_portfolio
 
 
@@ -53,18 +54,14 @@ async def test_gain_scenario_pct_positive(db, cache, source):
     assert result["positions"][0]["pct_change"] == pytest.approx(0.5)
 
 
-async def test_position_without_cached_price_uses_avg_cost(db, cache, source):
+async def test_position_without_cached_price_raises_market_unavailable(db, cache, source):
     cache.update("AAPL", 100.0)
     await buy(db, cache, source, "AAPL", 10)
     cache.remove("AAPL")
 
-    result = get_portfolio(db, cache)
-    (pos,) = result["positions"]
-    assert pos["current_price"] == pytest.approx(100.0)
-    assert pos["market_value"] == pytest.approx(1000.0)
-    assert pos["unrealized_pnl"] == pytest.approx(0.0)
-    assert pos["pct_change"] == pytest.approx(0.0)
-    assert result["total_value"] == pytest.approx(10000.0)
+    with pytest.raises(AppError) as exc:
+        get_portfolio(db, cache)
+    assert exc.value.code == "market_unavailable"
 
 
 async def test_positions_listed_by_ticker(db, cache, source):
