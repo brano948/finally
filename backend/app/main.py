@@ -7,8 +7,9 @@ from fastapi import FastAPI
 
 from app.config import db_path
 from app.db import Database
+from app.errors import register_handlers
 from app.market import PriceCache, create_market_data_source
-from app.routes import health
+from app.routes import health, portfolio
 from app.services.tracking import wanted_tickers
 
 logging.basicConfig(level=logging.INFO)
@@ -31,9 +32,11 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    """Build the application and mount the health router."""
+    """Build the application, register error handlers and mount the routers."""
     app = FastAPI(title="FinAlly", lifespan=lifespan)
+    register_handlers(app)
     app.include_router(health.router)
+    app.include_router(portfolio.router)
     return app
 
 

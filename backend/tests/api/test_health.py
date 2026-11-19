@@ -50,10 +50,11 @@ def test_db_created_at_db_path(tmp_path, monkeypatch):
     assert path.exists()
 
 
-def test_exactly_one_api_route(client):
-    """Health is the only route under /api in Phase 1."""
+def test_api_routes_registered(client):
+    """The health and trade routes are both mounted under /api."""
     paths = [r.path for r in client.app.routes if r.path.startswith("/api")]
-    assert paths == ["/api/health"]
+    assert "/api/health" in paths
+    assert "/api/portfolio/trade" in paths
 
 
 def test_massive_source_logged_without_key(monkeypatch, caplog):
