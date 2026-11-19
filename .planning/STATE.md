@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Portfolio, Trading and Snapshots
 status: executing
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-11-19T11:10:50.574Z"
+stopped_at: Completed 02-04-PLAN.md
+last_updated: "2026-11-19T11:49:44.013Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 02 execution started
-state_head: fdfa95c70af21e0f006aee6241139e7ce0b1c7fc
+state_head: 0ae56dc7e09566578338b38767d78934a755f399
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 10
-  completed_plans: 6
+  completed_plans: 7
   percent: 14
 ---
 
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 
 ## Current Position
 
-Phase: 02 (Portfolio, Trading and Snapshots) — READY TO EXECUTE
-Plan: 3 of 3
+Phase: 02 (Portfolio, Trading and Snapshots) — EXECUTING
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-11-19 — Phase 02 execution started
 
@@ -62,6 +62,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 02 P01 | 25min | 3 tasks | 15 files |
 | Phase 02 P02 | 10 min | 3 tasks | 6 files |
 | Phase 02 P03 | 12 min | 3 tasks | 5 files |
+| Phase 02 P04 | 3 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-02: GET /api/portfolio/history returns a bare list of total_value and recorded_at for the last 24 hours, window bounded in SQL (A6)
 - [Phase 02]: Snapshot loop records first then sleeps, so a startup row exists; lifespan cancels and awaits the task before source.stop and db.close (02-03)
 - [Phase 02]: frozen_client waits for the startup snapshot row and sets INTERVAL_SECONDS to 3600.0 so snapshot count deltas stay exact (02-03)
+- [Phase 02]: 02-04: value_position raises market_unavailable (502) for an unpriced held ticker; supersedes assumption A2 (avg_cost valuation) — Never present cost basis as a live price
+- [Phase 02]: 02-04: insert_snapshot skips and warns while any held ticker is unpriced, checked before valuation — One guard serves the snapshot loop now and the trade path in 02-05
 
 ### Pending Todos
 
@@ -108,6 +111,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-19T08:15:51.567Z
-Stopped at: Completed 02-03-PLAN.md
+Last session: 2026-11-19T11:49:43.793Z
+Stopped at: Completed 02-04-PLAN.md
 Resume file: None
