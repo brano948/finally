@@ -19,7 +19,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [x] **FOUND-02**: `GET /api/health` returns HTTP 200 with JSON body `{"status": "ok"}`
 - [x] **FOUND-03**: The SQLite path is configurable: `db/finally.db` for local runs, `/app/db/finally.db` in the container
 - [x] **FOUND-04**: The FastAPI lifespan creates the price cache and starts the market data source (Massive when `MASSIVE_API_KEY` is non-empty, simulator otherwise), tracking the watchlist tickers; the startup log names the active source
-- [ ] **FOUND-05**: On shutdown the snapshot task is cancelled and awaited before the market source stops and the database closes
+- [x] **FOUND-05**: On shutdown the snapshot task is cancelled and awaited before the market source stops and the database closes
 
 ### Database
 
@@ -55,7 +55,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Snapshots
 
-- [ ] **SNAP-01**: A background task writes a `portfolio_snapshots` row every 30 seconds
+- [x] **SNAP-01**: A background task writes a `portfolio_snapshots` row every 30 seconds
 - [x] **SNAP-02**: A snapshot is also written immediately after each executed trade
 
 ### Watchlist
@@ -169,7 +169,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUND-02 | Phase 1 | Complete |
 | FOUND-03 | Phase 1 | Complete |
 | FOUND-04 | Phase 1 | Complete |
-| FOUND-05 | Phase 2 | Pending |
+| FOUND-05 | Phase 2 | Complete |
 | DB-01 | Phase 1 | Complete |
 | DB-02 | Phase 1 | Complete |
 | DB-03 | Phase 1 | Complete |
@@ -190,7 +190,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PORT-01 | Phase 2 | Complete |
 | PORT-02 | Phase 2 | Complete |
 | PORT-03 | Phase 2 | Complete |
-| SNAP-01 | Phase 2 | Pending |
+| SNAP-01 | Phase 2 | Complete |
 | SNAP-02 | Phase 2 | Complete |
 | WATCH-01 | Phase 3 | Pending |
 | WATCH-02 | Phase 3 | Pending |
