@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from app.services.portfolio import execute_trade, get_portfolio
+from app.services.portfolio import execute_trade, get_history, get_portfolio
 
 router = APIRouter(prefix="/api/portfolio")
 
@@ -20,6 +20,12 @@ class TradeRequest(BaseModel):
 async def portfolio(request: Request) -> dict:
     """Cash, total value, unrealized P&L and positions."""
     return get_portfolio(request.app.state.db, request.app.state.cache)
+
+
+@router.get("/history")
+async def history(request: Request) -> list[dict]:
+    """Portfolio value snapshots from the last 24 hours, oldest first."""
+    return get_history(request.app.state.db)
 
 
 @router.post("/trade")

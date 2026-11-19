@@ -5,6 +5,7 @@ and in each apply function all reads run before any write.
 """
 
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
 from app.config import DEFAULT_USER
 from app.db import Database
@@ -154,6 +155,20 @@ def get_portfolio(db: Database, cache: PriceCache) -> dict:
         "unrealized_pnl": round(sum(p["unrealized_pnl"] for p in positions), 2),
         "positions": positions,
     }
+
+
+def get_history(db: Database) -> list[dict]:
+    """Snapshots from the last 24 hours, oldest first.
+
+    The string comparison is valid because every recorded_at comes from now(), which emits a UTC offset.
+    """
+    since = (datetime.now(UTC) - timedelta(hours=24)).isoformat()
+    rows = db.query(
+        "SELECT total_value, recorded_at FROM portfolio_snapshots "
+        "WHERE user_id = ? AND recorded_at >= ? ORDER BY recorded_at ASC",
+        (DEFAULT_USER, since),
+    )
+    return [dict(r) for r in rows]
 
 
 async def record_snapshot(db: Database, cache: PriceCache) -> None:

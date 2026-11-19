@@ -28,3 +28,23 @@ def test_get_portfolio_after_buy_tracer(frozen_client):
     assert pos["market_value"] == pytest.approx(1000.0)
     assert pos["unrealized_pnl"] == pytest.approx(0.0)
     assert pos["pct_change"] == pytest.approx(0.0)
+
+
+def test_get_portfolio_hand_loss_over_http(frozen_client):
+    cache = frozen_client.app.state.cache
+    post_trade(frozen_client, "buy", 10)
+    cache.update("AAPL", 120.0)
+    post_trade(frozen_client, "buy", 10)
+    cache.update("AAPL", 90.0)
+    post_trade(frozen_client, "sell", 5)
+
+    body = frozen_client.get("/api/portfolio").json()
+    assert body["cash_balance"] == pytest.approx(8250.0)
+    assert body["total_value"] == pytest.approx(9600.0)
+    assert body["unrealized_pnl"] == pytest.approx(-300.0)
+    (pos,) = body["positions"]
+    assert pos["ticker"] == "AAPL"
+    assert pos["quantity"] == pytest.approx(15.0)
+    assert pos["avg_cost"] == pytest.approx(110.0)
+    assert pos["current_price"] == pytest.approx(90.0)
+    assert pos["pct_change"] == pytest.approx(-0.181818, abs=1e-6)
