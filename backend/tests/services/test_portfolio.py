@@ -222,6 +222,42 @@ async def test_snapshot_after_trade_includes_trade(db, cache, source):
     assert latest["total_value"] == pytest.approx(10000.0)
 
 
+async def test_snapshot_failure_rolls_back_trade(db, cache, source, monkeypatch):
+    """WR-01: the trade and its snapshot commit or roll back together."""
+    cache.update("AAPL", 100.0)
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(portfolio, "insert_snapshot", boom)
+    with pytest.raises(RuntimeError, match="boom"):
+        await trade(db, cache, source, "buy", 10)
+    assert cash(db) == pytest.approx(10000.0)
+    assert trade_count(db) == 0
+    assert snapshot_count(db) == 0
+    assert position(db) is None
+
+
+async def test_unpriced_other_holding_trade_succeeds_without_snapshot(
+    db, cache, source, caplog
+):
+    """A held ticker with no price skips the snapshot but never fails a valid trade."""
+    await source.start(["MSFT"])
+    cache.remove("MSFT")
+    async with db.write() as conn:
+        conn.execute(
+            "INSERT INTO positions (id, user_id, ticker, quantity, avg_cost, updated_at) "
+            "VALUES ('pos-msft', 'default', 'MSFT', 5.0, 100.0, '2026-01-01T00:00:00+00:00')"
+        )
+    cache.update("AAPL", 100.0)
+    caplog.set_level("WARNING")
+    await trade(db, cache, source, "buy", 10)
+    assert cash(db) == pytest.approx(9000.0)
+    assert trade_count(db) == 1
+    assert snapshot_count(db) == 0
+    assert "snapshot skipped" in caplog.text
+
+
 async def test_sync_tracked_drops_fully_sold_offwatchlist_ticker(db, cache, source):
     await trade(db, cache, source, "buy", 1, ticker="PYPL")
     assert "PYPL" in source.get_tickers()

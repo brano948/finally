@@ -50,9 +50,9 @@ async def execute_trade(
                 raise AppError("market_unavailable", f"no price for {ticker}, retry")
             (apply_buy if side == "buy" else apply_sell)(conn, ticker, quantity, price)
             trade = insert_trade(conn, ticker, side, quantity, price)
+            insert_snapshot(conn, cache)
     finally:
         await sync_tracked(db, source)
-    await record_snapshot(db, cache)
     return trade
 
 
