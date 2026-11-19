@@ -54,11 +54,19 @@ Plans:
   4. `GET /api/portfolio` returns cash, total value (cash plus the sum of quantity times price), total unrealized P&L, and per-position `ticker`, `quantity`, `avg_cost`, `current_price`, `unrealized_pnl` and `pct_change` that match a hand calculation, including a sale at a loss
   5. `GET /api/portfolio/history` returns the last 24 hours of snapshots oldest first, a new snapshot appears right after each trade and about every 30 seconds without trading, and stopping the server while the snapshot task runs exits cleanly
 **Plans**: 3/5 plans executed
+**Wave 1**
 - [x] 02-01-PLAN.md
-- [x] 02-02-PLAN.md
-- [x] 02-03-PLAN.md
 - [ ] 02-04-PLAN.md - Gap closure CR-01: skip snapshots while a held ticker is unpriced; value_position raises instead of using avg_cost
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 02-02-PLAN.md
 - [ ] 02-05-PLAN.md - Gap closure WR-01, WR-02, WR-03: trade snapshot in the trade transaction; reject zero fill price; contract 500 for unhandled errors
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 02-03-PLAN.md
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- Deferred review items WR-04, WR-05, WR-06, IN-01 to IN-10 stay unchanged by this plan (see the deferred ledger in the objective)
 
 ### Phase 3: Watchlist and Reset
 **Goal**: A user can manage the watchlist, with prices tracked correctly, and reset the account to its starting state in one call
