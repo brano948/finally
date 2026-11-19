@@ -19,7 +19,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [x] **FOUND-02**: `GET /api/health` returns HTTP 200 with JSON body `{"status": "ok"}`
 - [x] **FOUND-03**: The SQLite path is configurable: `db/finally.db` for local runs, `/app/db/finally.db` in the container
 - [x] **FOUND-04**: The FastAPI lifespan creates the price cache and starts the market data source (Massive when `MASSIVE_API_KEY` is non-empty, simulator otherwise), tracking the watchlist tickers; the startup log names the active source
-- [x] **FOUND-05**: On shutdown the snapshot task is cancelled and awaited before the market source stops and the database closes
+- [ ] **FOUND-05**: On shutdown the snapshot task is cancelled and awaited before the market source stops and the database closes
 
 ### Database
 
@@ -31,32 +31,32 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Error Contract
 
-- [x] **API-01**: Every error response has the JSON body `{"error": "<code>", "detail": "<text>"}`
-- [x] **API-02**: Error codes map to HTTP status: `invalid_ticker`, `invalid_quantity`, `invalid_request` (malformed body), `insufficient_cash`, `insufficient_shares`, `duplicate_watchlist`, `not_in_watchlist` return 400; `unknown_ticker` returns 404; `market_unavailable` (Massive upstream failure) returns 502; `chat_unavailable` returns 503
+- [ ] **API-01**: Every error response has the JSON body `{"error": "<code>", "detail": "<text>"}`
+- [ ] **API-02**: Error codes map to HTTP status: `invalid_ticker`, `invalid_quantity`, `invalid_request` (malformed body), `insufficient_cash`, `insufficient_shares`, `duplicate_watchlist`, `not_in_watchlist` return 400; `unknown_ticker` returns 404; `market_unavailable` (Massive upstream failure) returns 502; `chat_unavailable` returns 503
 
 ### Trading
 
-- [x] **TRADE-01**: `POST /api/portfolio/trade` with `{ticker, quantity, side}` (`side` is `buy` or `sell`) fills immediately at the current cache price (market order) and returns the executed trade
-- [x] **TRADE-02**: The ticker is trimmed and uppercased at the API boundary and must be 1-5 characters from A-Z, `.` or `-`; otherwise 400 `invalid_ticker`
-- [x] **TRADE-03**: Quantity must be greater than 0 and is stored rounded to 4 decimals; otherwise 400 `invalid_quantity`
-- [x] **TRADE-04**: A buy costing more than available cash is rejected with 400 `insufficient_cash` and changes no cash, position or trade rows
-- [x] **TRADE-05**: A sell of more shares than held, including any sell with no position, is rejected with 400 `insufficient_shares`; short selling is never possible
-- [x] **TRADE-06**: A buy sets `avg_cost` to the quantity-weighted average of old and new cost; a sell leaves `avg_cost` unchanged
-- [x] **TRADE-07**: A sell of the entire held quantity deletes the position row
-- [x] **TRADE-08**: Each trade's cash update, position upsert and trade insert run in one transaction under the write lock, so a failure part-way leaves no partial trade
-- [x] **TRADE-09**: Any ticker with a price can be traded, not only watchlist tickers; with Massive, a ticker with no quote is rejected with 404 `unknown_ticker`
-- [x] **TRADE-10**: REST trades and LLM-driven trades call the same `execute_trade` service function
+- [ ] **TRADE-01**: `POST /api/portfolio/trade` with `{ticker, quantity, side}` (`side` is `buy` or `sell`) fills immediately at the current cache price (market order) and returns the executed trade
+- [ ] **TRADE-02**: The ticker is trimmed and uppercased at the API boundary and must be 1-5 characters from A-Z, `.` or `-`; otherwise 400 `invalid_ticker`
+- [ ] **TRADE-03**: Quantity must be greater than 0 and is stored rounded to 4 decimals; otherwise 400 `invalid_quantity`
+- [ ] **TRADE-04**: A buy costing more than available cash is rejected with 400 `insufficient_cash` and changes no cash, position or trade rows
+- [ ] **TRADE-05**: A sell of more shares than held, including any sell with no position, is rejected with 400 `insufficient_shares`; short selling is never possible
+- [ ] **TRADE-06**: A buy sets `avg_cost` to the quantity-weighted average of old and new cost; a sell leaves `avg_cost` unchanged
+- [ ] **TRADE-07**: A sell of the entire held quantity deletes the position row
+- [ ] **TRADE-08**: Each trade's cash update, position upsert and trade insert run in one transaction under the write lock, so a failure part-way leaves no partial trade
+- [ ] **TRADE-09**: Any ticker with a price can be traded, not only watchlist tickers; with Massive, a ticker with no quote is rejected with 404 `unknown_ticker`
+- [ ] **TRADE-10**: REST trades and LLM-driven trades call the same `execute_trade` service function
 
 ### Portfolio
 
-- [x] **PORT-01**: `GET /api/portfolio` returns `cash_balance`, `total_value`, total unrealized P&L and a positions list; each position has `ticker`, `quantity`, `avg_cost`, `current_price`, `unrealized_pnl` and `pct_change`
-- [x] **PORT-02**: `total_value = cash + sum(quantity × current_price)`; `unrealized_pnl = (current_price - avg_cost) × quantity`; `pct_change = (current_price - avg_cost) / avg_cost`
-- [x] **PORT-03**: `GET /api/portfolio/history` returns portfolio snapshots from the last 24 hours as `{total_value, recorded_at}` items, oldest first
+- [ ] **PORT-01**: `GET /api/portfolio` returns `cash_balance`, `total_value`, total unrealized P&L and a positions list; each position has `ticker`, `quantity`, `avg_cost`, `current_price`, `unrealized_pnl` and `pct_change`
+- [ ] **PORT-02**: `total_value = cash + sum(quantity × current_price)`; `unrealized_pnl = (current_price - avg_cost) × quantity`; `pct_change = (current_price - avg_cost) / avg_cost`
+- [ ] **PORT-03**: `GET /api/portfolio/history` returns portfolio snapshots from the last 24 hours as `{total_value, recorded_at}` items, oldest first
 
 ### Snapshots
 
-- [x] **SNAP-01**: A background task writes a `portfolio_snapshots` row every 30 seconds
-- [x] **SNAP-02**: A snapshot is also written immediately after each executed trade
+- [ ] **SNAP-01**: A background task writes a `portfolio_snapshots` row every 30 seconds
+- [ ] **SNAP-02**: A snapshot is also written immediately after each executed trade
 
 ### Watchlist
 
@@ -128,7 +128,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 ### Testing
 
 - [x] **TEST-01**: `uv run --extra dev pytest` and `uv run --extra dev ruff check app/ tests/` pass; the suite includes a health route test and a fresh-database seed test
-- [x] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
+- [ ] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
 - [ ] **TEST-03**: Frontend tests cover the price-flash trigger on a price change and the portfolio calculations (heatmap percentages and totals)
 - [ ] **TEST-04**: Backend tests cover LLM reply parsing for valid schema shapes and malformed responses, and trade validation within the chat flow
 - [ ] **TEST-05**: Playwright E2E, run from the host against the container started by `test/compose.test.yml` with `LLM_MOCK=true`, checks fresh start: ten default tickers stream and cash shows $10,000
@@ -169,29 +169,29 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUND-02 | Phase 1 | Complete |
 | FOUND-03 | Phase 1 | Complete |
 | FOUND-04 | Phase 1 | Complete |
-| FOUND-05 | Phase 2 | Complete |
+| FOUND-05 | Phase 2 | Gaps Found |
 | DB-01 | Phase 1 | Complete |
 | DB-02 | Phase 1 | Complete |
 | DB-03 | Phase 1 | Complete |
 | DB-04 | Phase 1 | Complete |
 | DB-05 | Phase 1 | Complete |
-| API-01 | Phase 2 | Complete |
-| API-02 | Phase 2 | Complete |
-| TRADE-01 | Phase 2 | Complete |
-| TRADE-02 | Phase 2 | Complete |
-| TRADE-03 | Phase 2 | Complete |
-| TRADE-04 | Phase 2 | Complete |
-| TRADE-05 | Phase 2 | Complete |
-| TRADE-06 | Phase 2 | Complete |
-| TRADE-07 | Phase 2 | Complete |
-| TRADE-08 | Phase 2 | Complete |
-| TRADE-09 | Phase 2 | Complete |
-| TRADE-10 | Phase 2 | Complete |
-| PORT-01 | Phase 2 | Complete |
-| PORT-02 | Phase 2 | Complete |
-| PORT-03 | Phase 2 | Complete |
-| SNAP-01 | Phase 2 | Complete |
-| SNAP-02 | Phase 2 | Complete |
+| API-01 | Phase 2 | Gaps Found |
+| API-02 | Phase 2 | Gaps Found |
+| TRADE-01 | Phase 2 | Gaps Found |
+| TRADE-02 | Phase 2 | Gaps Found |
+| TRADE-03 | Phase 2 | Gaps Found |
+| TRADE-04 | Phase 2 | Gaps Found |
+| TRADE-05 | Phase 2 | Gaps Found |
+| TRADE-06 | Phase 2 | Gaps Found |
+| TRADE-07 | Phase 2 | Gaps Found |
+| TRADE-08 | Phase 2 | Gaps Found |
+| TRADE-09 | Phase 2 | Gaps Found |
+| TRADE-10 | Phase 2 | Gaps Found |
+| PORT-01 | Phase 2 | Gaps Found |
+| PORT-02 | Phase 2 | Gaps Found |
+| PORT-03 | Phase 2 | Gaps Found |
+| SNAP-01 | Phase 2 | Gaps Found |
+| SNAP-02 | Phase 2 | Gaps Found |
 | WATCH-01 | Phase 3 | Pending |
 | WATCH-02 | Phase 3 | Pending |
 | WATCH-03 | Phase 3 | Pending |
@@ -239,7 +239,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEPLOY-06 | Phase 7 | Pending |
 | DEPLOY-07 | Phase 7 | Pending |
 | TEST-01 | Phase 1 | Complete |
-| TEST-02 | Phase 2 | Complete |
+| TEST-02 | Phase 2 | Gaps Found |
 | TEST-03 | Phase 5 | Pending |
 | TEST-04 | Phase 6 | Pending |
 | TEST-05 | Phase 7 | Pending |
