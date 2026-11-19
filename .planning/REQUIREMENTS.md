@@ -60,13 +60,13 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Watchlist
 
-- [ ] **WATCH-01**: `GET /api/watchlist` returns the watchlist tickers, each with its latest price and daily change %
-- [ ] **WATCH-02**: `POST /api/watchlist` with `{ticker}` validates the ticker (TRADE-02 rules; Massive lookup per TRADE-09) and adds it to the watchlist
-- [ ] **WATCH-03**: Adding a ticker already on the watchlist returns 400 `duplicate_watchlist`
-- [ ] **WATCH-04**: `DELETE /api/watchlist/{ticker}` removes the ticker; removing a ticker not on the watchlist returns 400 `not_in_watchlist`
-- [ ] **WATCH-05**: Removing a watchlist ticker that has an open position keeps the position and keeps its price streaming
-- [ ] **WATCH-06**: Removing a ticker with no open position stops tracking it, so its price leaves the cache
-- [ ] **WATCH-07**: REST and LLM watchlist changes call the same watchlist service function
+- [x] **WATCH-01**: `GET /api/watchlist` returns the watchlist tickers, each with its latest price and daily change %
+- [x] **WATCH-02**: `POST /api/watchlist` with `{ticker}` validates the ticker (TRADE-02 rules; Massive lookup per TRADE-09) and adds it to the watchlist
+- [x] **WATCH-03**: Adding a ticker already on the watchlist returns 400 `duplicate_watchlist`
+- [x] **WATCH-04**: `DELETE /api/watchlist/{ticker}` removes the ticker; removing a ticker not on the watchlist returns 400 `not_in_watchlist`
+- [x] **WATCH-05**: Removing a watchlist ticker that has an open position keeps the position and keeps its price streaming
+- [x] **WATCH-06**: Removing a ticker with no open position stops tracking it, so its price leaves the cache
+- [x] **WATCH-07**: REST and LLM watchlist changes call the same watchlist service function
 
 ### Reset
 
@@ -192,13 +192,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PORT-03 | Phase 2 | Complete |
 | SNAP-01 | Phase 2 | Complete |
 | SNAP-02 | Phase 2 | Complete |
-| WATCH-01 | Phase 3 | Pending |
-| WATCH-02 | Phase 3 | Pending |
-| WATCH-03 | Phase 3 | Pending |
-| WATCH-04 | Phase 3 | Pending |
-| WATCH-05 | Phase 3 | Pending |
-| WATCH-06 | Phase 3 | Pending |
-| WATCH-07 | Phase 3 | Pending |
+| WATCH-01 | Phase 3 | Complete |
+| WATCH-02 | Phase 3 | Complete |
+| WATCH-03 | Phase 3 | Complete |
+| WATCH-04 | Phase 3 | Complete |
+| WATCH-05 | Phase 3 | Complete |
+| WATCH-06 | Phase 3 | Complete |
+| WATCH-07 | Phase 3 | Complete |
 | RESET-01 | Phase 3 | Pending |
 | RESET-02 | Phase 3 | Pending |
 | SSE-01 | Phase 4 | Pending |
