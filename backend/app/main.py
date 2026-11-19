@@ -10,7 +10,7 @@ from app.config import db_path
 from app.db import Database
 from app.errors import register_handlers
 from app.market import PriceCache, create_market_data_source
-from app.routes import health, portfolio
+from app.routes import health, portfolio, watchlist
 from app.services import snapshots
 from app.services.tracking import wanted_tickers
 
@@ -49,6 +49,7 @@ def create_app() -> FastAPI:
     register_handlers(app)
     app.include_router(health.router)
     app.include_router(portfolio.router)
+    app.include_router(watchlist.router)
     return app
 
 
