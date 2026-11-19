@@ -13,7 +13,7 @@ FinAlly is rebuilt from `planning/PLAN.md` on top of the existing, validated mar
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Backend Skeleton and Database** - FastAPI app on uv that creates and seeds SQLite at startup and reports healthy (completed 2026-11-18)
-- [ ] **Phase 2: Portfolio, Trading and Snapshots** - Market-order trades, portfolio valuation, value history and the 30-second snapshot task
+- [x] **Phase 2: Portfolio, Trading and Snapshots** - Market-order trades, portfolio valuation, value history and the 30-second snapshot task (completed 2026-11-19)
 - [ ] **Phase 3: Watchlist and Reset** - Add, remove and list watchlist tickers with price tracking, and one-call portfolio reset
 - [ ] **Phase 4: Live Price Stream** - `GET /api/stream/prices` SSE wired to the price cache for the watchlist and open positions
 - [ ] **Phase 5: Trading Terminal Frontend** - Static Next.js terminal served by FastAPI: header, watchlist, charts, heatmap, positions, trade bar, reset
@@ -53,7 +53,7 @@ Plans:
   3. A padded lowercase ticker (` aapl `) is accepted as AAPL, a malformed ticker returns 400 `invalid_ticker`, quantity 0 or negative returns 400 `invalid_quantity`, and quantity 1.23456 is stored as 1.2346; an off-watchlist ticker with a price can be traded, and (Massive source) a ticker with no quote returns 404 `unknown_ticker` while an upstream failure returns 502 `market_unavailable`
   4. `GET /api/portfolio` returns cash, total value (cash plus the sum of quantity times price), total unrealized P&L, and per-position `ticker`, `quantity`, `avg_cost`, `current_price`, `unrealized_pnl` and `pct_change` that match a hand calculation, including a sale at a loss
   5. `GET /api/portfolio/history` returns the last 24 hours of snapshots oldest first, a new snapshot appears right after each trade and about every 30 seconds without trading, and stopping the server while the snapshot task runs exits cleanly
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 **Wave 1**
 - [x] 02-01-PLAN.md
 - [x] 02-04-PLAN.md - Gap closure CR-01: skip snapshots while a held ticker is unpriced; value_position raises instead of using avg_cost
@@ -136,7 +136,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Backend Skeleton and Database | 3/3 | Complete    | 2026-11-18 |
-| 2. Portfolio, Trading and Snapshots | 5/5 | In Progress | - |
+| 2. Portfolio, Trading and Snapshots | 5/5 | Complete    | 2026-11-19 |
 | 3. Watchlist and Reset | 0/TBD | Not started | - |
 | 4. Live Price Stream | 0/TBD | Not started | - |
 | 5. Trading Terminal Frontend | 0/TBD | Not started | - |
