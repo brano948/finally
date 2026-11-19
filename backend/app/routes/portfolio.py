@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from app.services.portfolio import execute_trade
+from app.services.portfolio import execute_trade, get_portfolio
 
 router = APIRouter(prefix="/api/portfolio")
 
@@ -14,6 +14,12 @@ class TradeRequest(BaseModel):
     ticker: str
     quantity: float
     side: str
+
+
+@router.get("")
+async def portfolio(request: Request) -> dict:
+    """Cash, total value, unrealized P&L and positions."""
+    return get_portfolio(request.app.state.db, request.app.state.cache)
 
 
 @router.post("/trade")
