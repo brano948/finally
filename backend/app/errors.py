@@ -1,9 +1,13 @@
 """Error contract: every error body is {"error": "<code>", "detail": "..."}."""
 
+import logging
+
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger(__name__)
 
 STATUS = {
     "invalid_ticker": 400,
@@ -44,8 +48,15 @@ async def http_error_handler(request, exc: StarletteHTTPException) -> JSONRespon
     return JSONResponse({"error": code, "detail": exc.detail}, exc.status_code)
 
 
+async def unexpected_error_handler(request, exc: Exception) -> JSONResponse:
+    """Log an unexpected failure and render the contract body without internals."""
+    logger.exception("unhandled error", exc_info=exc)
+    return JSONResponse({"error": "internal_error", "detail": "unexpected server error"}, 500)
+
+
 def register_handlers(app: FastAPI) -> None:
-    """Install the three exception handlers on the app."""
+    """Install the four exception handlers on the app."""
     app.add_exception_handler(AppError, app_error_handler)
     app.add_exception_handler(RequestValidationError, validation_handler)
     app.add_exception_handler(StarletteHTTPException, http_error_handler)
+    app.add_exception_handler(Exception, unexpected_error_handler)
