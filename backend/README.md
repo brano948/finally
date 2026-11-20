@@ -28,7 +28,7 @@ FastAPI backend for the FinAlly AI Trading Workstation.
 ## Running the Server
 
 ```bash
-uv run uvicorn app.main:app --port 8000
+uv run uvicorn app.main:app --port 8000 --timeout-graceful-shutdown 2
 ```
 
 Health check: http://localhost:8000/api/health
