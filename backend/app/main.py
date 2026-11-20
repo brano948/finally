@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from app.config import db_path
 from app.db import Database
 from app.errors import register_handlers
-from app.market import PriceCache, create_market_data_source
+from app.market import PriceCache, create_market_data_source, create_stream_router
 from app.routes import health, portfolio, watchlist
 from app.services import snapshots
 from app.services.tracking import wanted_tickers
@@ -20,8 +20,6 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Start the market source and snapshot task; on exit stop the task, source, then database."""
-    app.state.cache = PriceCache()
-    app.state.source = create_market_data_source(app.state.cache)
     db = Database(db_path())
     app.state.db = db
     task = None
@@ -44,12 +42,15 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    """Build the application, register error handlers and mount the routers."""
+    """Build the cache and source, register error handlers and mount the routers."""
     app = FastAPI(title="FinAlly", lifespan=lifespan)
+    app.state.cache = PriceCache()
+    app.state.source = create_market_data_source(app.state.cache)
     register_handlers(app)
     app.include_router(health.router)
     app.include_router(portfolio.router)
     app.include_router(watchlist.router)
+    app.include_router(create_stream_router(app.state.cache, app.state.source))
     return app
 
 
