@@ -1,0 +1,59 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-11-20T20:38:46.554Z",
+  "phase": "5",
+  "phase_name": "Trading Terminal Frontend",
+  "phase_dir": ".planning/phases/05-trading-terminal-frontend",
+  "plan": 5,
+  "task": 0,
+  "total_tasks": 8,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 1, "name": "05-01-PLAN.md written (wave 1, TEST-03 UI-12)", "status": "done", "commit": "uncommitted"},
+    {"id": 2, "name": "05-02-PLAN.md written (wave 1, UI-01)", "status": "done", "commit": "uncommitted"},
+    {"id": 3, "name": "05-03-PLAN.md written (wave 2)", "status": "done", "commit": "uncommitted"},
+    {"id": 4, "name": "05-04-PLAN.md written (wave 3)", "status": "done", "commit": "uncommitted"},
+    {"id": 5, "name": "05-05-PLAN.md written (wave 4, UI-02 UI-09 UI-10 UI-11)", "status": "done", "commit": "uncommitted"}
+  ],
+  "remaining_tasks": [
+    {"id": 6, "name": "05-06-PLAN.md Heatmap and PnlChart (UI-06, UI-07)", "status": "not_started"},
+    {"id": 7, "name": "05-07-PLAN.md PositionsTable and MainChart (UI-05, UI-08)", "status": "not_started"},
+    {"id": 8, "name": "05-08-PLAN.md layout, responsive, build, final gates (UI-12)", "status": "not_started"},
+    {"id": 9, "name": "Validate all 8 plans (frontmatter.validate, verify.plan-structure), source audit, scoped ROADMAP.md edit, commit by explicit paths", "status": "not_started"}
+  ],
+  "blockers": [
+    {"description": "Background planner agent a896fba2060d48c33 (gsd-plan-phase retry) may still be running and could write plan files; it was told 05-05 exists. Check it before writing 05-06 to 05-08 to avoid duplicate writes.", "type": "technical", "workaround": "Check ListAgents / the task output file; wait for its completion notification"}
+  ],
+  "async_jobs": [],
+  "human_actions_pending": [],
+  "decisions": [
+    {"decision": "SPA fallback is a 404 handler (mount_frontend), no catch-all route", "rationale": "keeps /api 404s intact", "phase": "5"},
+    {"decision": "Adopt and adapt the frontend scaffold; no new npm packages", "rationale": "keep scope small", "phase": "5"},
+    {"decision": "Do not use model=opus for agent spawns on this gateway", "rationale": "claude-opus-5-5 failed with E003 Model not available", "phase": "5"}
+  ],
+  "uncommitted_files": [
+    " M .planning/STATE.md",
+    " M README.md",
+    " M planning/PLAN.md",
+    " M planning/archive/MARKET_DATA_REVIEW.md",
+    "?? .containerignore",
+    "?? .planning/phases/05-trading-terminal-frontend/.edge-coverage.json",
+    "?? .planning/phases/05-trading-terminal-frontend/05-01-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-02-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-03-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-04-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-05-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-PATTERNS.md",
+    "?? Containerfile",
+    "?? NUL (do not stage)",
+    "?? db/",
+    "?? frontend/",
+    "?? scripts/",
+    "?? test/compose.test.yml",
+    "?? test/e2e/",
+    "?? test/package.json",
+    "?? test/playwright.config.ts"
+  ],
+  "next_action": "Check whether background planner a896fba2060d48c33 finished. If 05-06..05-08 are absent, write them in the 05-04/05-05 house style (tracer first, no fenced code in action, fails_when siblings, T-05-11 onward plus T-05-SC), then validate all eight, scoped ROADMAP edit, commit by explicit paths with Co-Authored-By trailer.",
+  "context_notes": "I am the gsd-planner for Phase 5. Plan files use CRLF. Never read .env files, never git add -A, never stage NUL, leave .edge-coverage.json in place. UI-06 edge item stays unresolved and is flagged. Final handoff must end with ## PLANNING COMPLETE."
+}
