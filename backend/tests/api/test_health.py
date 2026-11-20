@@ -26,8 +26,8 @@ def test_lifespan_creates_db_and_tracks_tickers(client, tmp_path):
     assert len(client.app.state.source.get_tickers()) == 10
 
 
-def test_lifespan_creates_cache_and_source(client):
-    """The lifespan, not create_app, owns the shared cache; the simulator seeds it."""
+def test_create_app_state_holds_cache_and_source(client):
+    """create_app creates the shared cache; the lifespan's source start seeds it."""
     assert isinstance(client.app.state.cache, PriceCache)
     assert len(client.app.state.cache) == 10
 

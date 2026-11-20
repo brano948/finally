@@ -35,6 +35,8 @@ Health check: http://localhost:8000/api/health
 
 Run a single worker only, because the price cache lives in memory.
 
+`GET /api/stream/prices` is the server-sent price stream; it sends one batched event whenever prices change, about every 500 ms on the simulator. Start uvicorn with `--timeout-graceful-shutdown 2`, because an open stream client otherwise blocks shutdown. On Windows, where port 8000 can be held by another process, run the app on port 8001 instead.
+
 ## Running Tests
 
 The backend requires Python 3.12, which `backend/.python-version` pins; uv downloads it when it is missing.
