@@ -188,3 +188,55 @@ class TestKeepaliveAndClosedFlag:
         assert parse(await anext(gen))["market_closed"] is False
         age["s"] = STALE_AFTER_SECONDS + 1  # no cache write, only the age changes
         assert parse(await anext(gen))["market_closed"] is True
+
+
+class TestMarketClosedClock:
+    """market_closed against the real PriceCache clock, with time.time patched.
+
+    The patch is process-wide, so it is used only in these synchronous bodies.
+    """
+
+    @staticmethod
+    def clock(monkeypatch) -> list[float]:
+        now = [1000.0]
+        monkeypatch.setattr("app.market.cache.time.time", lambda: now[0])
+        return now
+
+    def test_boundary_is_strictly_greater_than_60(self, monkeypatch):
+        now = self.clock(monkeypatch)
+        cache = PriceCache()
+        cache.update("AAPL", 190.0)
+        live = MassiveDataSource("k", cache)
+        now[0] += 60.0
+        assert is_market_closed(cache, live) is False
+        now[0] += 0.01
+        assert is_market_closed(cache, live) is True
+
+    def test_same_value_rewrite_does_not_reset_clock(self, monkeypatch):
+        now = self.clock(monkeypatch)
+        cache = PriceCache()
+        cache.update("AAPL", 190.0)
+        live = MassiveDataSource("k", cache)
+        now[0] += 60.01
+        assert is_market_closed(cache, live) is True
+        cache.update("AAPL", 190.0)
+        assert is_market_closed(cache, live) is True
+
+    def test_changed_value_resets_clock(self, monkeypatch):
+        now = self.clock(monkeypatch)
+        cache = PriceCache()
+        cache.update("AAPL", 190.0)
+        live = MassiveDataSource("k", cache)
+        now[0] += 60.01
+        assert is_market_closed(cache, live) is True
+        cache.update("AAPL", 191.0)
+        assert is_market_closed(cache, live) is False
+        now[0] += 59.0
+        assert is_market_closed(cache, live) is False
+
+    def test_simulator_never_closed(self, monkeypatch):
+        now = self.clock(monkeypatch)
+        cache = PriceCache()
+        cache.update("AAPL", 190.0)
+        now[0] += 120.0
+        assert is_market_closed(cache, SimulatorDataSource(cache)) is False
