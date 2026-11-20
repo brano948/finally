@@ -1,18 +1,18 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 4
+current_phase: 04
 current_phase_name: Live Price Stream
 status: executing
-stopped_at: Completed 03-02-PLAN.md
-last_updated: "2026-11-19T21:25:15.138Z"
-last_activity: 2026-11-19
-last_activity_desc: Phase 03 execution started
-state_head: 7ade699634fd7224706e170e22ec617d48072fa6
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-11-20T05:43:54.908Z"
+last_activity: 2026-11-20
+last_activity_desc: Phase 04 execution resumed (wave continue)
+state_head: 6affc408312c13238adeec56b125cdf13c094cf5
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 12
-  completed_plans: 10
+  completed_plans: 11
   percent: 43
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-18)
 
 **Core value:** A user opens `http://localhost:8000` and immediately sees live-streaming prices, a $10k portfolio they can trade instantly, and an AI assistant that can execute trades through natural language, all from one container with no login.
-**Current focus:** Phase 03 — Watchlist and Reset
+**Current focus:** Phase 04 — Live Price Stream
 
 ## Current Position
 
-Phase: 4 (Live Price Stream) — READY TO EXECUTE
+Phase: 04 (Live Price Stream) — EXECUTING
 Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-11-19 — Phase 03 execution started
+Last activity: 2026-11-20 — Phase 04 execution resumed (wave continue)
 
 Progress: [████░░░░░░] 43%
 
@@ -67,6 +67,7 @@ Progress: [████░░░░░░] 43%
 | Phase 02 P05 | 12 min | 3 tasks | 6 files |
 | Phase 03 P01 | 3 min | 3 tasks | 5 files |
 | Phase 03 P02 | 12 min | 3 tasks | 4 files |
+| Phase 04 P01 | 15 min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -98,6 +99,8 @@ Recent decisions affecting current work:
 - [Phase 03]: GET /api/watchlist returns a bare list with null value keys for uncached tickers; POST and DELETE return 200 with {ticker}
 - [Phase 03]: Held tickers keep streaming after watchlist removal; sync_tracked runs in a finally clause after each write block
 - [Phase 03]: Reset returns 200 with cash_balance only and records no snapshot (A2, A3, A7)
+- [Phase 04]: Cache and source built in create_app so the stream router can close over them; lifespan start/stop order unchanged
+- [Phase 04]: Keep StreamingResponse (no fastapi.sse migration) and the change-driven stream cadence
 
 ### Pending Todos
 
@@ -123,6 +126,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-19T15:57:06.518Z
-Stopped at: Completed 03-02-PLAN.md
+Last session: 2026-11-20T05:43:54.241Z
+Stopped at: Completed 04-01-PLAN.md
 Resume file: None
