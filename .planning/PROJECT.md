@@ -15,6 +15,7 @@ A user opens `http://localhost:8000` and immediately sees live-streaming prices,
 - ✓ Market data layer: `MarketDataSource` interface, GBM simulator (correlated moves, random events, ~500ms ticks), Massive REST poller, shared `PriceCache`, SSE stream helpers. Existing, committed and tested (`backend/app/market/`, `planning/MARKET_DATA_SUMMARY.md`)
 - ✓ Backend skeleton: FastAPI app, lifespan that creates and seeds SQLite, `GET /api/health`, uv project, pytest — Phase 1
 - ✓ SQLite schema (six tables, `user_id` default on all) with a single write lock and a separate WAL read connection — Phase 1
+- ✓ SSE stream `GET /api/stream/prices` mounted on the price cache, covering the watchlist and open positions, with `market_closed` — Phase 4
 
 ### Active
 
@@ -23,7 +24,6 @@ Rebuilt from scratch per `planning/PLAN.md`. That document is the authoritative 
 - [ ] One transaction per trade (the write lock and schema are in place; the trade service is Phase 2)
 - [ ] Portfolio service and endpoints: trade (market orders, weighted avg cost, no shorting, 4-decimal quantity), portfolio summary, 24h history, reset
 - [ ] Watchlist endpoints: list with prices, add, remove (positions keep streaming after removal)
-- [ ] `GET /api/stream/prices` SSE wired to the price cache, covering the watchlist and open positions
 - [ ] 30-second portfolio snapshot background task, plus a snapshot after each trade
 - [ ] Error contract `{error, detail}` with the specified codes and status mapping
 - [ ] Chat: `POST /api/chat` and `GET /api/chat` history, structured output (native, then forced tool, then JSON text with one retry), auto-executed actions, a deterministic `LLM_MOCK` mode, and a clear error when the token is missing
@@ -86,4 +86,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-18 after Phase 1*
+*Last updated: 2026-11-20 after Phase 4*
