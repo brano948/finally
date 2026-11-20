@@ -60,3 +60,34 @@ def test_first_event_batches_default_tickers_with_required_keys(frozen_client):
     assert set(body["prices"]) == set(DEFAULT_TICKERS)
     assert all(set(entry) >= ENTRY_KEYS for entry in body["prices"].values())
     assert body["market_closed"] is False
+
+
+def read_event(client) -> dict:
+    """The first data event the mounted stream sends in the current state."""
+    chunks = client.portal.call(read_chunks, client.app, 1)
+    return json.loads(chunks[1].removeprefix("data: "))
+
+
+def buy(client, ticker: str) -> None:
+    response = client.post(
+        "/api/portfolio/trade", json={"ticker": ticker, "quantity": 1, "side": "buy"}
+    )
+    assert response.status_code == 200
+
+
+def test_stream_follows_tracked_set(frozen_client):
+    """Traded and held tickers stay in the stream; an unheld removed ticker leaves."""
+    assert set(read_event(frozen_client)["prices"]) == set(DEFAULT_TICKERS)
+
+    buy(frozen_client, "PYPL")
+    assert "PYPL" in read_event(frozen_client)["prices"]
+
+    buy(frozen_client, "AAPL")
+    assert frozen_client.delete("/api/watchlist/AAPL").status_code == 200
+    assert "AAPL" in read_event(frozen_client)["prices"]
+
+    assert frozen_client.delete("/api/watchlist/GOOGL").status_code == 200
+    body = read_event(frozen_client)
+    assert "GOOGL" not in body["prices"]
+    assert {"AAPL", "PYPL"} <= set(body["prices"])
+    assert body["market_closed"] is False
