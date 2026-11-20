@@ -75,9 +75,9 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Live Prices (SSE)
 
-- [ ] **SSE-01**: `GET /api/stream/prices` streams `text/event-stream` with one batched JSON event about every 500 ms; the `prices` object covers every watchlist ticker and every open position
+- [x] **SSE-01**: `GET /api/stream/prices` streams `text/event-stream` with one batched JSON event about every 500 ms; the `prices` object covers every watchlist ticker and every open position
 - [x] **SSE-02**: Each ticker entry includes `price`, `previous_price`, `timestamp`, `direction` (`up`, `down` or `flat`) and `daily_change_percent` (the existing `PriceUpdate.to_dict()` shape, which also carries `baseline`, `change` and `change_percent`)
-- [ ] **SSE-03**: Each event includes `market_closed`: always `false` for the simulator; for Massive, `true` only when no price has changed for more than 60 seconds
+- [x] **SSE-03**: Each event includes `market_closed`: always `false` for the simulator; for Massive, `true` only when no price has changed for more than 60 seconds
 
 ### Frontend
 
@@ -201,9 +201,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | WATCH-07 | Phase 3 | Complete |
 | RESET-01 | Phase 3 | Complete |
 | RESET-02 | Phase 3 | Complete |
-| SSE-01 | Phase 4 | Pending |
+| SSE-01 | Phase 4 | Complete |
 | SSE-02 | Phase 4 | Complete |
-| SSE-03 | Phase 4 | Pending |
+| SSE-03 | Phase 4 | Complete |
 | UI-01 | Phase 5 | Pending |
 | UI-02 | Phase 5 | Pending |
 | UI-03 | Phase 5 | Pending |
