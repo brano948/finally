@@ -10,7 +10,7 @@ from app.config import db_path
 from app.db import Database
 from app.errors import register_handlers
 from app.market import PriceCache, create_market_data_source, create_stream_router
-from app.routes import health, portfolio, watchlist
+from app.routes import chat, health, portfolio, watchlist
 from app.services import snapshots
 from app.services.tracking import wanted_tickers
 
@@ -46,10 +46,12 @@ def create_app() -> FastAPI:
     app = FastAPI(title="FinAlly", lifespan=lifespan)
     app.state.cache = PriceCache()
     app.state.source = create_market_data_source(app.state.cache)
+    app.state.chat_lock = asyncio.Lock()
     register_handlers(app)
     app.include_router(health.router)
     app.include_router(portfolio.router)
     app.include_router(watchlist.router)
+    app.include_router(chat.router)
     app.include_router(create_stream_router(app.state.cache, app.state.source))
     return app
 
