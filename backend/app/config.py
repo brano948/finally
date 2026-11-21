@@ -16,3 +16,8 @@ STARTING_CASH = 10000.0
 def db_path() -> Path:
     """SQLite file location: DB_PATH env var, else <root>/db/finally.db."""
     return Path(os.environ.get("DB_PATH", ROOT / "db" / "finally.db"))
+
+
+def llm_mock() -> bool:
+    """True when LLM_MOCK is the word true (any case); read at call time."""
+    return os.environ.get("LLM_MOCK", "").lower() == "true"

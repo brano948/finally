@@ -11,6 +11,22 @@ def no_massive_key(monkeypatch):
     monkeypatch.delenv("MASSIVE_API_KEY", raising=False)
 
 
+LLM_ENV = [
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_MODEL",
+    "LLM_MOCK",
+]
+
+
+@pytest.fixture(autouse=True)
+def clear_llm_env(monkeypatch):
+    """Clear ANTHROPIC_* and LLM_MOCK: app.config loads the developer .env at import."""
+    for name in LLM_ENV:
+        monkeypatch.delenv(name, raising=False)
+
+
 class FrozenSource(MarketDataSource):
     """Seeds fixed prices once and never ticks; any ticker is priced on add."""
 
