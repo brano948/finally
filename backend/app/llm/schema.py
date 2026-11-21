@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class TradeIn(BaseModel):
@@ -12,12 +12,24 @@ class TradeIn(BaseModel):
     side: Literal["buy", "sell"]
     quantity: float
 
+    @field_validator("side", mode="before")
+    @classmethod
+    def lower_side(cls, value):
+        """Accept Buy or SELL by lower-casing; other values pass through to be rejected."""
+        return value.lower() if isinstance(value, str) else value
+
 
 class WatchChangeIn(BaseModel):
     """One watchlist change the model asks for."""
 
     ticker: str
     action: Literal["add", "remove"]
+
+    @field_validator("action", mode="before")
+    @classmethod
+    def lower_action(cls, value):
+        """Accept ADD or Remove by lower-casing; other values pass through to be rejected."""
+        return value.lower() if isinstance(value, str) else value
 
 
 class LlmReply(BaseModel):
@@ -26,3 +38,9 @@ class LlmReply(BaseModel):
     message: str
     trades: list[TradeIn] = Field(default_factory=list)
     watchlist_changes: list[WatchChangeIn] = Field(default_factory=list)
+
+    @field_validator("trades", "watchlist_changes", mode="before")
+    @classmethod
+    def null_to_empty(cls, value):
+        """A null list from a text-mode model means no actions."""
+        return [] if value is None else value
