@@ -98,12 +98,12 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Chat
 
-- [ ] **CHAT-01**: `POST /api/chat` with `{message}` returns `{message, actions}`, where `actions` is `{trades: [...], watchlist_changes: [...]}`
-- [ ] **CHAT-02**: `GET /api/chat` returns stored history as a list of `{id, role, content, actions, created_at}`, oldest first
-- [ ] **CHAT-03**: Each chat request sends the LLM the portfolio context (cash, positions with P&L, watchlist with live prices, total value) and the last 20 stored messages, plus the new message
-- [ ] **CHAT-04**: Trades in the reply execute automatically with no confirmation and fill at the server's cache price (the LLM supplies no price); each trade is attempted on its own and reported `executed` or `failed` with its error text
-- [ ] **CHAT-05**: A watchlist add of a ticker already on the watchlist, or a remove of one not on it, is reported `failed` with an error and does not fail the whole reply
-- [ ] **CHAT-06**: The user message (actions `null`) and the assistant message (with its actions JSON) are stored in `chat_messages`
+- [x] **CHAT-01**: `POST /api/chat` with `{message}` returns `{message, actions}`, where `actions` is `{trades: [...], watchlist_changes: [...]}`
+- [x] **CHAT-02**: `GET /api/chat` returns stored history as a list of `{id, role, content, actions, created_at}`, oldest first
+- [x] **CHAT-03**: Each chat request sends the LLM the portfolio context (cash, positions with P&L, watchlist with live prices, total value) and the last 20 stored messages, plus the new message
+- [x] **CHAT-04**: Trades in the reply execute automatically with no confirmation and fill at the server's cache price (the LLM supplies no price); each trade is attempted on its own and reported `executed` or `failed` with its error text
+- [x] **CHAT-05**: A watchlist add of a ticker already on the watchlist, or a remove of one not on it, is reported `failed` with an error and does not fail the whole reply
+- [x] **CHAT-06**: The user message (actions `null`) and the assistant message (with its actions JSON) are stored in `chat_messages`
 - [x] **CHAT-07**: With `LLM_MOCK=true`, matching is case-insensitive and in this order: a message containing "buy" returns a buy of 1 AAPL; otherwise a message containing the whole word "add" followed by a ticker-shaped token (1-5 characters from A-Z, `.`, `-`) returns a watchlist add of that token uppercased; any other message returns a fixed text reply
 - [x] **CHAT-08**: A portfolio reset clears the chat history
 
@@ -112,7 +112,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [ ] **LLM-01**: With `LLM_MOCK` not `true`, the backend calls the Anthropic Python SDK configured from `.env` (`ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`), passing `ANTHROPIC_MODEL` as `model`; no model, endpoint or token is hardcoded
 - [ ] **LLM-02**: Structured output is requested through a fallback chain: native SDK structured output, then a forced tool call, then JSON parsed from text with one retry; the chain stops at the first strategy that yields a valid reply, and the strategy that succeeded is logged
 - [ ] **LLM-03**: An authentication error (401 or 403) from the gateway fails immediately with 503 `chat_unavailable` and a detail message, without trying the remaining strategies
-- [ ] **LLM-04**: If `ANTHROPIC_AUTH_TOKEN` is missing and `LLM_MOCK` is not `true`, the app still starts; `POST /api/chat` returns 503 `chat_unavailable` with a detail that says the token is missing; trading and watchlist endpoints keep working
+- [x] **LLM-04**: If `ANTHROPIC_AUTH_TOKEN` is missing and `LLM_MOCK` is not `true`, the app still starts; `POST /api/chat` returns 503 `chat_unavailable` with a detail that says the token is missing; trading and watchlist endpoints keep working
 - [ ] **LLM-05**: The reply parser accepts any valid reply (`message` required; `trades` and `watchlist_changes` optional, default empty); a malformed reply that still fails after the retry returns 503 `chat_unavailable` and executes no trades
 
 ### Deployment
@@ -218,18 +218,18 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-12 | Phase 5 | Pending |
 | UI-13 | Phase 6 | Pending |
 | UI-14 | Phase 6 | Pending |
-| CHAT-01 | Phase 6 | Pending |
-| CHAT-02 | Phase 6 | Pending |
-| CHAT-03 | Phase 6 | Pending |
-| CHAT-04 | Phase 6 | Pending |
-| CHAT-05 | Phase 6 | Pending |
-| CHAT-06 | Phase 6 | Pending |
+| CHAT-01 | Phase 6 | Complete |
+| CHAT-02 | Phase 6 | Complete |
+| CHAT-03 | Phase 6 | Complete |
+| CHAT-04 | Phase 6 | Complete |
+| CHAT-05 | Phase 6 | Complete |
+| CHAT-06 | Phase 6 | Complete |
 | CHAT-07 | Phase 6 | Complete |
 | CHAT-08 | Phase 3 | Complete |
 | LLM-01 | Phase 6 | Pending |
 | LLM-02 | Phase 6 | Pending |
 | LLM-03 | Phase 6 | Pending |
-| LLM-04 | Phase 6 | Pending |
+| LLM-04 | Phase 6 | Complete |
 | LLM-05 | Phase 6 | Pending |
 | DEPLOY-01 | Phase 7 | Pending |
 | DEPLOY-02 | Phase 7 | Pending |
