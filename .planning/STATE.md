@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: AI Chat
 status: executing
-stopped_at: Phase 6 UI-SPEC approved
-last_updated: "2026-11-21T15:24:48.025Z"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-11-21T22:40:18.311Z"
 last_activity: 2026-11-21
-last_activity_desc: Phase 5 execution started
-state_head: 4d7ba0ffb701f882047d1b3a92632c9b19cbc9f8
+last_activity_desc: Phase 06 execution started
+state_head: 7262c1e78a80195e2439a32d11ad65862300b50c
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 26
-  completed_plans: 12
-  percent: 46
+  completed_plans: 13
+  percent: 50
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-18)
 
 **Core value:** A user opens `http://localhost:8000` and immediately sees live-streaming prices, a $10k portfolio they can trade instantly, and an AI assistant that can execute trades through natural language, all from one container with no login.
-**Current focus:** Phase 5 — Trading Terminal Frontend
+**Current focus:** Phase 06 — AI Chat
 
 ## Current Position
 
-Phase: 06 (AI Chat) — READY TO EXECUTE
-Plan: 1 of 8
+Phase: 06 (AI Chat) — EXECUTING
+Plan: 2 of 6
 Status: Ready to execute
-Last activity: 2026-11-21 — Phase 5 execution started
+Last activity: 2026-11-21 — Phase 06 execution started
 
-Progress: [█████░░░░░] 46%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
@@ -70,6 +70,7 @@ Progress: [█████░░░░░] 46%
 | Phase 03 P02 | 12 min | 3 tasks | 4 files |
 | Phase 04 P01 | 15 min | 3 tasks | 4 files |
 | Phase 04 P02 | 8 min | 2 tasks | 2 files |
+| Phase 06 P01 | 4 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,8 @@ Recent decisions affecting current work:
 - [Phase 04]: Cache and source built in create_app so the stream router can close over them; lifespan start/stop order unchanged
 - [Phase 04]: Keep StreamingResponse (no fastapi.sse migration) and the change-driven stream cadence
 - [Phase 04]: 04-02: Massive stale boundary pinned at strict greater-than 60.0 on the real PriceCache clock (60.0 open, 60.01 closed)
+- [Phase 06]: Reply schema carries no value constraints; per-action value rules stay in the shared trade service so one bad quantity never rejects a whole reply
+- [Phase 06]: Mock add token regex bounded to 5 ASCII chars (ASCII flag); buyer and buyback trigger mock buy as the literal spec reading (A7); null action lists parse as empty (A6)
 
 ### Pending Todos
 
@@ -129,6 +132,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-21T12:37:56.013Z
-Stopped at: Phase 6 UI-SPEC approved
-Resume file: .planning/phases/06-ai-chat/06-UI-SPEC.md
+Last session: 2026-11-21T22:40:17.698Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: None

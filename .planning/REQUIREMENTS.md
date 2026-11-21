@@ -104,7 +104,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [ ] **CHAT-04**: Trades in the reply execute automatically with no confirmation and fill at the server's cache price (the LLM supplies no price); each trade is attempted on its own and reported `executed` or `failed` with its error text
 - [ ] **CHAT-05**: A watchlist add of a ticker already on the watchlist, or a remove of one not on it, is reported `failed` with an error and does not fail the whole reply
 - [ ] **CHAT-06**: The user message (actions `null`) and the assistant message (with its actions JSON) are stored in `chat_messages`
-- [ ] **CHAT-07**: With `LLM_MOCK=true`, matching is case-insensitive and in this order: a message containing "buy" returns a buy of 1 AAPL; otherwise a message containing the whole word "add" followed by a ticker-shaped token (1-5 characters from A-Z, `.`, `-`) returns a watchlist add of that token uppercased; any other message returns a fixed text reply
+- [x] **CHAT-07**: With `LLM_MOCK=true`, matching is case-insensitive and in this order: a message containing "buy" returns a buy of 1 AAPL; otherwise a message containing the whole word "add" followed by a ticker-shaped token (1-5 characters from A-Z, `.`, `-`) returns a watchlist add of that token uppercased; any other message returns a fixed text reply
 - [x] **CHAT-08**: A portfolio reset clears the chat history
 
 ### LLM
@@ -130,7 +130,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [x] **TEST-01**: `uv run --extra dev pytest` and `uv run --extra dev ruff check app/ tests/` pass; the suite includes a health route test and a fresh-database seed test
 - [x] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
 - [ ] **TEST-03**: Frontend tests cover the price-flash trigger on a price change and the portfolio calculations (heatmap percentages and totals)
-- [ ] **TEST-04**: Backend tests cover LLM reply parsing for valid schema shapes and malformed responses, and trade validation within the chat flow
+- [x] **TEST-04**: Backend tests cover LLM reply parsing for valid schema shapes and malformed responses, and trade validation within the chat flow
 - [ ] **TEST-05**: Playwright E2E, run from the host against the container started by `test/compose.test.yml` with `LLM_MOCK=true`, checks fresh start: ten default tickers stream and cash shows $10,000
 - [ ] **TEST-06**: E2E checks that adding and removing a watchlist ticker works, and that a buy and a sell update cash, positions, heatmap and P&L chart
 - [ ] **TEST-07**: E2E checks that removing a watchlist ticker that holds a position keeps its price streaming, and that reset restores $10,000, empty positions and the default watchlist
@@ -224,7 +224,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CHAT-04 | Phase 6 | Pending |
 | CHAT-05 | Phase 6 | Pending |
 | CHAT-06 | Phase 6 | Pending |
-| CHAT-07 | Phase 6 | Pending |
+| CHAT-07 | Phase 6 | Complete |
 | CHAT-08 | Phase 3 | Complete |
 | LLM-01 | Phase 6 | Pending |
 | LLM-02 | Phase 6 | Pending |
@@ -241,7 +241,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 2 | Complete |
 | TEST-03 | Phase 5 | Pending |
-| TEST-04 | Phase 6 | Pending |
+| TEST-04 | Phase 6 | Complete |
 | TEST-05 | Phase 7 | Pending |
 | TEST-06 | Phase 7 | Pending |
 | TEST-07 | Phase 7 | Pending |
