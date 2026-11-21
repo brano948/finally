@@ -55,3 +55,43 @@ def test_history_lists_user_then_assistant(frozen_client, monkeypatch):
     assert rows[0]["actions"] is None
     assert rows[1]["actions"] == {"trades": [], "watchlist_changes": []}
     assert set(rows[0]) == {"id", "role", "content", "actions", "created_at"}
+
+
+def position_count(client) -> int:
+    return client.app.state.db.query_one("SELECT COUNT(*) FROM positions")[0]
+
+
+def test_missing_token_returns_503_and_changes_nothing(frozen_client):
+    resp = frozen_client.post("/api/chat", json={"message": "buy"})
+    assert resp.status_code == 503
+    assert resp.json()["error"] == "chat_unavailable"
+    assert "ANTHROPIC_AUTH_TOKEN" in resp.json()["detail"]
+    assert chat_count(frozen_client) == 0
+    assert position_count(frozen_client) == 0
+
+
+def test_detail_names_missing_variables_without_echoing_values(frozen_client, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "sentinel-secret-value")
+    resp = frozen_client.post("/api/chat", json={"message": "hi"})
+    detail = resp.json()["detail"]
+    assert resp.status_code == 503
+    assert "ANTHROPIC_BASE_URL, ANTHROPIC_MODEL" in detail
+    assert "ANTHROPIC_AUTH_TOKEN" not in detail
+    assert "sentinel-secret-value" not in detail
+
+
+def test_configured_gateway_without_client_fails_closed(frozen_client, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "t")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://gateway.invalid")
+    monkeypatch.setenv("ANTHROPIC_MODEL", "m")
+    resp = frozen_client.post("/api/chat", json={"message": "buy"})
+    assert resp.status_code == 503
+    assert resp.json()["detail"] == "AI gateway client is not connected yet"
+    assert chat_count(frozen_client) == 0
+    assert position_count(frozen_client) == 0
+
+
+def test_health_and_trade_work_without_a_token(frozen_client):
+    assert frozen_client.get("/api/health").status_code == 200
+    trade = {"ticker": "AAPL", "quantity": 1, "side": "buy"}
+    assert frozen_client.post("/api/portfolio/trade", json=trade).status_code == 200

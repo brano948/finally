@@ -10,6 +10,7 @@ from app.config import DEFAULT_USER, llm_mock
 from app.db import Database
 from app.db.database import new_id, now
 from app.errors import AppError
+from app.llm.client import check_configured
 from app.llm.mock import mock_reply
 from app.llm.schema import LlmReply
 from app.market import MarketDataSource, PriceCache
@@ -93,6 +94,14 @@ async def store(db: Database, user_text: str, reply_text: str, actions: dict) ->
         )
 
 
+def get_reply(message: str) -> LlmReply:
+    """The mock reply, or a 503 before anything is stored or executed."""
+    if llm_mock():
+        return mock_reply(message)
+    check_configured()
+    raise AppError("chat_unavailable", "AI gateway client is not connected yet")
+
+
 async def handle(
     db: Database,
     cache: PriceCache,
@@ -102,7 +111,7 @@ async def handle(
 ) -> dict:
     """Answer one chat message while holding the chat lock for the whole run."""
     async with lock:
-        reply = mock_reply(message) if llm_mock() else None
+        reply = get_reply(message)
         actions = await run_actions(db, cache, source, reply)
         await store(db, message, reply.message, actions)
         return {"message": reply.message, "actions": actions}
