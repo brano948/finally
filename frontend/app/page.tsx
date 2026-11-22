@@ -122,7 +122,7 @@ export default function Home() {
             <PnlChart snapshots={snapshots} />
           </div>
           <TradeBar key={resetCount} selected={selected ?? ""} onTrade={trade} />
-          <PositionsTable positions={positions} />
+          <PositionsTable positions={positions} onSelect={setSelected} />
         </div>
       </main>
     </div>
