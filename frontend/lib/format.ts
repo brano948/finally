@@ -1,5 +1,18 @@
+import type { TradeResult } from "./types";
+
 export const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+/** Quantity with at most 4 decimals and no trailing zeros. */
+export function formatQty(n: number): string {
+  return n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+}
+
+/** Fill line for a trade, for example "Bought 5 AAPL at $189.76.". */
+export function tradeMessage(t: TradeResult): string {
+  const verb = t.side === "buy" ? "Bought" : "Sold";
+  return `${verb} ${formatQty(t.quantity)} ${t.ticker} at ${money(t.price)}.`;
+}
 
 export const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 

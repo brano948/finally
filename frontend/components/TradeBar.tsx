@@ -1,31 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { tradeMessage } from "@/lib/format";
+import type { TradeResult } from "@/lib/types";
+
+export const MESSAGE_MS = 4000;
+
+type Message = { text: string; tone: "up" | "down" } | null;
+type Side = "buy" | "sell";
 
 export function TradeBar({
   selected,
   onTrade,
 }: {
   selected: string;
-  onTrade: (ticker: string, quantity: number, side: "buy" | "sell") => Promise<string | null>;
+  onTrade: (ticker: string, quantity: number, side: Side) => Promise<TradeResult | string>;
 }) {
   const [ticker, setTicker] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState<Message>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  async function submit(side: "buy" | "sell") {
-    const error = await onTrade(ticker || selected, Number(quantity), side);
-    setMessage(error ?? "");
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  async function submit(side: Side) {
+    if (pending) return;
+    clearTimeout(timer.current);
+    setMessage(null);
+    setPending(true);
+    try {
+      const result = await onTrade((ticker.trim().toUpperCase() || selected), Number(quantity), side);
+      if (typeof result === "string") {
+        setMessage({ text: result, tone: "down" });
+      } else {
+        setMessage({ text: tradeMessage(result), tone: "up" });
+        setQuantity("");
+        timer.current = setTimeout(() => setMessage(null), MESSAGE_MS);
+      }
+    } finally {
+      setPending(false);
+    }
   }
 
+  const control = "h-8 min-h-11 px-4 text-sm lg:min-h-0 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50";
+
   return (
-    <div className="flex items-center gap-2 border border-line bg-panel px-3 py-2">
+    <div className="flex flex-wrap items-center gap-2 border border-line bg-panel px-4 py-2">
       <input
         aria-label="trade ticker"
         value={ticker}
         onChange={(e) => setTicker(e.target.value)}
         placeholder={selected || "Ticker"}
-        className="w-24 border border-line bg-bg px-2 py-1 text-sm uppercase"
+        className="h-8 w-24 border border-line bg-bg px-2 text-sm uppercase focus-visible:outline-2 focus-visible:outline-primary"
       />
       <input
         aria-label="trade quantity"
@@ -35,19 +62,25 @@ export function TradeBar({
         value={quantity}
         onChange={(e) => setQuantity(e.target.value)}
         placeholder="Qty"
-        className="w-24 border border-line bg-bg px-2 py-1 text-sm"
+        className="h-8 w-24 border border-line bg-bg px-2 text-sm focus-visible:outline-2 focus-visible:outline-primary"
       />
-      <button onClick={() => submit("buy")} className="bg-submit px-4 py-1 text-sm">
+      <button disabled={pending} onClick={() => submit("buy")} className={`${control} bg-submit`}>
         Buy
       </button>
       <button
+        disabled={pending}
         onClick={() => submit("sell")}
-        className="border border-line px-4 py-1 text-sm hover:bg-white/5"
+        className={`${control} border border-line hover:bg-white/5`}
       >
         Sell
       </button>
-      <span data-testid="trade-message" className="text-xs text-down">
-        {message}
+      <span
+        data-testid="trade-message"
+        role="status"
+        aria-live="polite"
+        className={`text-xs ${message?.tone === "down" ? "text-down" : "text-up"}`}
+      >
+        {message?.text ?? ""}
       </span>
     </div>
   );

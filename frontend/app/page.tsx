@@ -41,9 +41,9 @@ export default function Home() {
 
   async function trade(ticker: string, quantity: number, side: "buy" | "sell") {
     try {
-      await api.trade(ticker, quantity, side);
+      const result = await api.trade(ticker, quantity, side);
       await refresh();
-      return null;
+      return result;
     } catch (e) {
       return (e as Error).message;
     }
