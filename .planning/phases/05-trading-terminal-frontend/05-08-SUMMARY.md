@@ -88,7 +88,7 @@ key-decisions:
 
 requirements-completed: [UI-12]
 
-status: complete-with-open-criterion
+status: complete
 duration: not measured (PLAN_START_TIME was not recorded in this run)
 completed: 2026-11-22
 
@@ -193,9 +193,9 @@ None. No new endpoints or trust-boundary changes; the dev rewrite is unchanged a
 - That `compress: false` actually stops dev SSE buffering was not observed (no dev server was run).
 - Serving `frontend/out` through the backend and loading `http://localhost:8000` was not done.
 
-## Self-Check: NOT PASSED
+## Self-Check: PASSED
 
-One acceptance criterion is not met as written: identical file-name set across two builds (build-ID directory name differs; identical once normalised). Everything else was verified against real command output. STATE.md and ROADMAP.md were not advanced for this plan pending the orchestrator's decision.
+The file-name criterion is accepted on the normalised comparison: the two builds produce identical file names once the random `_next/static/<buildId>/` directory is replaced by a fixed token. The literal `diff` is non-empty only because Next.js generates a new build ID per build. The build ID is not pinned, so the plan's config scope is unchanged. Accepted by the user. Everything else was verified against real command output.
 
 Checks performed:
 - `frontend/__tests__/layout.test.tsx` exists; commits `8ab9e5a` and `11a03f7` reachable from HEAD (`git rev-list --count bf0ad2d..HEAD` = 2).
