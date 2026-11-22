@@ -18,6 +18,7 @@ async def wait_for_startup_row(db):
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DB_PATH", str(tmp_path / "test.db"))
+    monkeypatch.setenv("STATIC_DIR", str(tmp_path / "no-static"))
     with TestClient(create_app()) as c:
         yield c
 
@@ -26,6 +27,7 @@ def client(tmp_path, monkeypatch):
 def frozen_client(tmp_path, monkeypatch, make_source):
     """Real app, frozen prices (AAPL at 100.0), startup row written, 30 s tick disabled."""
     monkeypatch.setenv("DB_PATH", str(tmp_path / "frozen.db"))
+    monkeypatch.setenv("STATIC_DIR", str(tmp_path / "no-static"))
     monkeypatch.setattr(
         "app.main.create_market_data_source",
         lambda cache: make_source(cache, {"AAPL": 100.0}),

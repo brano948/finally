@@ -1,5 +1,7 @@
 """Static frontend serving and the index fallback (UI-01)."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 from fastapi.testclient import TestClient
 
 from app.main import create_app
@@ -81,6 +83,14 @@ def test_traversal_returns_index_not_secret(tmp_path, monkeypatch):
     assert response.status_code == 200
     assert "FinAlly" in response.text
     assert "TOP-SECRET" not in response.text
+
+
+def test_concurrent_fallback_requests(tmp_path, monkeypatch):
+    with static_client(tmp_path, monkeypatch) as c:
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            responses = list(pool.map(lambda i: c.get(f"/deep/path/{i}"), range(16)))
+    assert [r.status_code for r in responses] == [200] * 16
+    assert all("FinAlly" in r.text for r in responses)
 
 
 def test_missing_static_dir_gives_json_404(tmp_path, monkeypatch):
