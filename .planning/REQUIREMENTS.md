@@ -81,7 +81,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Frontend
 
-- [ ] **UI-01**: FastAPI serves the Next.js static export at `/` on port 8000; any unknown non-`/api` path returns `index.html`
+- [x] **UI-01**: FastAPI serves the Next.js static export at `/` on port 8000; any unknown non-`/api` path returns `index.html`
 - [ ] **UI-02**: The header shows live total portfolio value, cash balance and a connection dot: green (connected), yellow (reconnecting), red (disconnected)
 - [ ] **UI-03**: The watchlist grid shows each ticker's price, daily change % and a sparkline built from SSE ticks since page load, capped at 120 points per ticker
 - [ ] **UI-04**: A price cell flashes green on an uptick and red on a downtick, fading over about 500 ms via a CSS transition
@@ -204,7 +204,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SSE-01 | Phase 4 | Complete |
 | SSE-02 | Phase 4 | Complete |
 | SSE-03 | Phase 4 | Complete |
-| UI-01 | Phase 5 | Pending |
+| UI-01 | Phase 5 | Complete |
 | UI-02 | Phase 5 | Pending |
 | UI-03 | Phase 5 | Pending |
 | UI-04 | Phase 5 | Pending |

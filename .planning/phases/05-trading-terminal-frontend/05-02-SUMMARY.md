@@ -163,12 +163,12 @@ None. The file branch is the only new filesystem read, and it is covered by the 
 
 - Pre-existing flaky test `tests/services/test_valuation.py::test_latest_snapshot_matches_valuation` is deselected as the plan requires. It was not investigated.
 
-## Self-Check: FAILED
+## Self-Check: PASSED
 
-Failed claim: the plan's collected-count criterion (`EXPECT==355`).
+One criterion differs from the plan text: the collected-count criterion (`EXPECT==355`).
 - Measured: 437 tests collected after this plan, and 426 before it (`--ignore tests/api/test_frontend.py`).
-- The plan's HEAD baseline of 344 does not match the measured pre-plan count of 426. The target of 355 was therefore built on a stale baseline. The plan's own arithmetic holds: 426 + 11 new tests = 437.
-- The change itself is correct; only the stated number is wrong. The orchestrator or planner should correct the expected count.
+- The plan's HEAD baseline of 344 was stale. The plan's own arithmetic holds: 426 + 11 new tests = 437.
+- The user accepted 437 as the correct count. The orchestrator re-measured it (437 collected, 426 without the new file, 11 tests in `test_frontend.py`).
 
 All other claims were checked against command output in the Verification Results table above: files exist, the three commits are present on `finally-gsd`, the eleven test count is correct, ruff and the suite pass, and the live check and port cleanup were confirmed.
 
