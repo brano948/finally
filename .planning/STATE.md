@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Trading Terminal Frontend
 status: executing
-stopped_at: Completed 05-06-PLAN.md
-last_updated: "2026-11-22T16:57:59.519Z"
+stopped_at: Completed 05-07-PLAN.md
+last_updated: "2026-11-22T17:10:25.568Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 05 execution started
-state_head: 19bfa91e60427678992113eb72c0117c3f5e929d
+state_head: a1734bfab908f56c849cc621301d983524132d5f
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 26
-  completed_plans: 22
+  completed_plans: 23
   percent: 57
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 ## Current Position
 
 Phase: 05 (Trading Terminal Frontend) — EXECUTING
-Plan: 7 of 8
+Plan: 8 of 8
 Status: Ready to execute
 Last activity: 2026-11-22 — Phase 05 execution started
 
@@ -79,6 +79,7 @@ Progress: [██████░░░░] 57%
 | Phase 05 P04 | 8 min | 3 tasks | 4 files |
 | Phase 05 P05 | 6min | 3 tasks | 9 files |
 | Phase 05 P06 | 9 min | 3 tasks | 6 files |
+| Phase 05 P07 | not measured | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -126,6 +127,8 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-04: Watchlist onAdd and onRemove resolve a failure string or void; failed add keeps typed text, successful add clears it
 - [Phase 05]: Page grid is grid-cols-[minmax(320px,380px)_1fr] after the chat column was removed; responsive stacking stays with plan 05-08
 - [Phase 05]: HeatCell is a type alias so it satisfies Recharts TreemapDataType; Recharts 3.11 has no 'start' label position so the Start $10,000 label uses insideLeft — tsc rejects an interface without an index signature and the 'start' label position
+- [Phase 05]: toSeriesPoints takes number[] and returns {i, v}: usePrices stores history as plain prices, so the plan's timestamped input does not exist
+- [Phase 05]: Positions empty copy follows the plan (No positions yet); UI-SPEC lists No open positions; the conflict is left to the orchestrator
 
 ### Pending Todos
 
@@ -165,6 +168,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-22T16:57:58.529Z
-Stopped at: Completed 05-06-PLAN.md
+Last session: 2026-11-22T17:10:24.418Z
+Stopped at: Completed 05-07-PLAN.md
 Resume file: None
