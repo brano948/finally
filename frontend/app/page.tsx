@@ -16,6 +16,8 @@ import { nextSelection } from "@/lib/selection";
 import type { Portfolio, Snapshot } from "@/lib/types";
 import { usePrices } from "@/lib/usePrices";
 
+const RESET_ERROR = "Could not reset your portfolio.";
+
 export default function Home() {
   const { prices, history, status, marketClosed } = usePrices();
   const [tickers, setTickers] = useState<string[]>([]);
@@ -25,6 +27,7 @@ export default function Home() {
   const [watchLoading, setWatchLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [resetFailed, setResetFailed] = useState(false);
   const [resetCount, setResetCount] = useState(0);
 
   /** Each request settles on its own; resolves the fresh ticker list when the watchlist loaded. */
@@ -33,7 +36,7 @@ export default function Home() {
     if (w.status === "fulfilled") setTickers(w.value.map((i) => i.ticker));
     setWatchLoading(false);
     if (p.status === "fulfilled") setPortfolio(p.value);
-    setLoadError(p.status === "rejected");
+    setLoadError(p.status === "rejected" || w.status === "rejected");
     if (h.status === "fulfilled") setSnapshots(h.value);
     return w.status === "fulfilled" ? w.value.map((i) => i.ticker) : null;
   }, []);
@@ -81,13 +84,14 @@ export default function Home() {
   async function reset() {
     if (resetting) return;
     setResetting(true);
+    setResetFailed(false);
     try {
       await api.reset();
       await refresh();
       setSelected("AAPL");
       setResetCount((n) => n + 1);
     } catch {
-      setLoadError(true);
+      setResetFailed(true);
     } finally {
       setResetting(false);
     }
@@ -103,7 +107,11 @@ export default function Home() {
         resetting={resetting}
         onReset={reset}
       />
-      {loadError && <LoadBanner onRetry={refresh} />}
+      {resetFailed ? (
+        <LoadBanner message={RESET_ERROR} onRetry={reset} />
+      ) : (
+        loadError && <LoadBanner onRetry={refresh} />
+      )}
       <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1 p-1 lg:grid-cols-[minmax(320px,380px)_1fr]">
         <Watchlist
           tickers={tickers}
