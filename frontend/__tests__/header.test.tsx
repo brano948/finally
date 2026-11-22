@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { Header } from "@/components/Header";
+import { LoadBanner } from "@/components/LoadBanner";
 import type { Status } from "@/lib/usePrices";
 
 type Props = Partial<Parameters<typeof Header>[0]>;
@@ -45,4 +46,12 @@ test("Reset is disabled while resetting", () => {
   expect(button().disabled).toBe(true);
   rerender(header({ resetting: false }));
   expect(button().disabled).toBe(false);
+});
+
+test("the load banner shows its copy and Retry calls back", () => {
+  const onRetry = vi.fn();
+  render(<LoadBanner onRetry={onRetry} />);
+  expect(screen.queryByText("Could not load your portfolio.")).not.toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(onRetry).toHaveBeenCalledTimes(1);
 });

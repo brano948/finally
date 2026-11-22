@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { Heatmap } from "@/components/Heatmap";
+import { LoadBanner } from "@/components/LoadBanner";
 import { MainChart } from "@/components/MainChart";
 import { PnlChart } from "@/components/PnlChart";
 import { PositionsTable } from "@/components/PositionsTable";
@@ -11,6 +12,7 @@ import { Watchlist } from "@/components/Watchlist";
 import { api } from "@/lib/api";
 import { liveTotal } from "@/lib/format";
 import { positionView } from "@/lib/portfolio";
+import { nextSelection } from "@/lib/selection";
 import type { Portfolio, Snapshot } from "@/lib/types";
 import { usePrices } from "@/lib/usePrices";
 
@@ -19,20 +21,28 @@ export default function Home() {
   const [tickers, setTickers] = useState<string[]>([]);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
-  const [selected, setSelected] = useState("AAPL");
+  const [selected, setSelected] = useState<string | null>("AAPL");
+  const [watchLoading, setWatchLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [resetCount, setResetCount] = useState(0);
 
+  /** Each request settles on its own; resolves the fresh ticker list when the watchlist loaded. */
   const refresh = useCallback(async () => {
-    const [w, p, h] = await Promise.all([api.watchlist(), api.portfolio(), api.history()]);
-    setTickers(w.map((i) => i.ticker));
-    setPortfolio(p);
-    setSnapshots(h);
+    const [w, p, h] = await Promise.allSettled([api.watchlist(), api.portfolio(), api.history()]);
+    if (w.status === "fulfilled") setTickers(w.value.map((i) => i.ticker));
+    setWatchLoading(false);
+    if (p.status === "fulfilled") setPortfolio(p.value);
+    setLoadError(p.status === "rejected");
+    if (h.status === "fulfilled") setSnapshots(h.value);
+    return w.status === "fulfilled" ? w.value.map((i) => i.ticker) : null;
   }, []);
 
   useEffect(() => {
     // state is set after the fetch resolves, not synchronously
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refresh();
-    const timer = setInterval(() => api.history().then(setSnapshots), 30000);
+    const timer = setInterval(() => api.history().then(setSnapshots).catch(() => {}), 30000);
     return () => clearInterval(timer);
   }, [refresh]);
 
@@ -49,24 +59,38 @@ export default function Home() {
     }
   }
 
-  async function addTicker(ticker: string) {
+  async function addTicker(ticker: string): Promise<string | void> {
     try {
       await api.addTicker(ticker);
       await refresh();
-    } catch {
-      // invalid or duplicate tickers are ignored; the list is unchanged
+    } catch (e) {
+      return (e as Error).message;
     }
   }
 
-  async function removeTicker(ticker: string) {
-    await api.removeTicker(ticker);
-    await refresh();
+  async function removeTicker(ticker: string): Promise<string | void> {
+    try {
+      await api.removeTicker(ticker);
+      const list = await refresh();
+      setSelected((current) => nextSelection(list ?? tickers.filter((t) => t !== ticker), ticker, current));
+    } catch (e) {
+      return (e as Error).message;
+    }
   }
 
   async function reset() {
-    await api.reset();
-    setSelected("AAPL");
-    await refresh();
+    if (resetting) return;
+    setResetting(true);
+    try {
+      await api.reset();
+      await refresh();
+      setSelected("AAPL");
+      setResetCount((n) => n + 1);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setResetting(false);
+    }
   }
 
   return (
@@ -76,26 +100,28 @@ export default function Home() {
         cash={portfolio?.cash_balance ?? null}
         status={status}
         marketClosed={marketClosed}
-        resetting={false}
+        resetting={resetting}
         onReset={reset}
       />
+      {loadError && <LoadBanner onRetry={refresh} />}
       <main className="grid min-h-0 flex-1 grid-cols-[minmax(320px,380px)_1fr] gap-1 p-1">
         <Watchlist
           tickers={tickers}
           prices={prices}
           history={history}
-          selected={selected}
+          selected={selected ?? ""}
+          loading={watchLoading}
           onSelect={setSelected}
           onAdd={addTicker}
           onRemove={removeTicker}
         />
         <div className="grid min-h-0 grid-rows-[2fr_1.2fr_auto_1fr] gap-1">
-          <MainChart ticker={selected} data={history[selected] ?? []} />
+          <MainChart ticker={selected ?? ""} data={history[selected ?? ""] ?? []} />
           <div className="grid min-h-0 grid-cols-2 gap-1">
             <Heatmap positions={positions} />
             <PnlChart snapshots={snapshots} />
           </div>
-          <TradeBar selected={selected} onTrade={trade} />
+          <TradeBar key={resetCount} selected={selected ?? ""} onTrade={trade} />
           <PositionsTable positions={positions} />
         </div>
       </main>
