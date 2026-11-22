@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChatPanel } from "@/components/ChatPanel";
 import { Header } from "@/components/Header";
 import { Heatmap } from "@/components/Heatmap";
 import { MainChart } from "@/components/MainChart";
@@ -11,15 +10,14 @@ import { TradeBar } from "@/components/TradeBar";
 import { Watchlist } from "@/components/Watchlist";
 import { api } from "@/lib/api";
 import { liveTotal } from "@/lib/format";
+import { positionView } from "@/lib/portfolio";
 import type { Portfolio, Snapshot } from "@/lib/types";
 import { usePrices } from "@/lib/usePrices";
-
-const EMPTY: Portfolio = { cash_balance: 0, total_value: 0, unrealized_pnl: 0, positions: [] };
 
 export default function Home() {
   const { prices, history, status, marketClosed } = usePrices();
   const [tickers, setTickers] = useState<string[]>([]);
-  const [portfolio, setPortfolio] = useState<Portfolio>(EMPTY);
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const [selected, setSelected] = useState("AAPL");
 
@@ -38,18 +36,8 @@ export default function Home() {
     return () => clearInterval(timer);
   }, [refresh]);
 
-  const positions = portfolio.positions.map((p) => {
-    const price = prices[p.ticker]?.price ?? p.current_price;
-    const pnl = p.quantity * (price - p.avg_cost);
-    return {
-      ...p,
-      current_price: price,
-      market_value: p.quantity * price,
-      unrealized_pnl: pnl,
-      pnl_percent: (price / p.avg_cost - 1) * 100,
-    };
-  });
-  const total = liveTotal(portfolio.cash_balance, portfolio.positions, prices);
+  const positions = (portfolio?.positions ?? []).map((p) => positionView(p, prices[p.ticker]?.price));
+  const total = portfolio ? liveTotal(portfolio.cash_balance, portfolio.positions, prices) : null;
 
   async function trade(ticker: string, quantity: number, side: "buy" | "sell") {
     try {
@@ -85,12 +73,13 @@ export default function Home() {
     <div className="flex h-full flex-col">
       <Header
         total={total}
-        cash={portfolio.cash_balance}
+        cash={portfolio?.cash_balance ?? null}
         status={status}
         marketClosed={marketClosed}
+        resetting={false}
         onReset={reset}
       />
-      <main className="grid min-h-0 flex-1 grid-cols-[minmax(320px,1fr)_2fr_minmax(280px,1fr)] gap-1 p-1">
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(320px,380px)_1fr] gap-1 p-1">
         <Watchlist
           tickers={tickers}
           prices={prices}
@@ -109,7 +98,6 @@ export default function Home() {
           <TradeBar selected={selected} onTrade={trade} />
           <PositionsTable positions={positions} />
         </div>
-        <ChatPanel onActions={refresh} />
       </main>
     </div>
   );
