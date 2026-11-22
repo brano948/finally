@@ -112,16 +112,27 @@ Plans:
 **Plans**: 8/10 plans executed
 
 Plans:
+**Wave 1**
 - [x] 05-01-PLAN.md - Scaffold baseline, vitest config, README (wave 1)
 - [x] 05-02-PLAN.md - Backend SPA fallback for the static export (wave 1)
-- [x] 05-03-PLAN.md - Price stream state machine, portfolio math, API errors (wave 2)
-- [x] 05-04-PLAN.md - Watchlist, sparklines, price flash (wave 3)
-- [x] 05-05-PLAN.md - Header, trade bar, load banner, reset, selection (wave 4)
-- [x] 05-06-PLAN.md - Heatmap and P&L chart (wave 5)
-- [x] 05-07-PLAN.md - Positions table and main chart (wave 5)
-- [x] 05-08-PLAN.md - Layout, responsive, production build, final gates (wave 6)
 - [ ] 05-09-PLAN.md - Gap closure: NUL-byte path guard in the static fallback (wave 1)
 - [ ] 05-10-PLAN.md - Gap closure: watchlist load error and reset-specific error banner (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 05-03-PLAN.md - Price stream state machine, portfolio math, API errors (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 05-04-PLAN.md - Watchlist, sparklines, price flash (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 05-05-PLAN.md - Header, trade bar, load banner, reset, selection (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [x] 05-06-PLAN.md - Heatmap and P&L chart (wave 5)
+- [x] 05-07-PLAN.md - Positions table and main chart (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [x] 05-08-PLAN.md - Layout, responsive, production build, final gates (wave 6)
 
 **UI hint**: yes
 
