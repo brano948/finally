@@ -2,22 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { pct, money, pnlColor } from "@/lib/format";
+import { flashClass, flashHoldMs } from "@/lib/flash";
 import type { Price } from "@/lib/types";
 import { Panel } from "./Panel";
 import { Sparkline } from "./Sparkline";
 
-/** Flash class for ~500ms after the price changes direction up or down. */
-export function useFlash(price: number | undefined) {
+/** Flash class chosen from the raw numeric change, held briefly then cleared. */
+function useFlash(price: number | undefined) {
   const last = useRef(price);
   const [flash, setFlash] = useState("");
   useEffect(() => {
-    if (price === undefined || last.current === undefined || price === last.current) {
-      last.current = price;
+    const cls = flashClass(last.current, price);
+    last.current = price;
+    if (!cls) {
+      setFlash("");
       return;
     }
-    setFlash(price > last.current ? "flash-up" : "flash-down");
-    last.current = price;
-    const t = setTimeout(() => setFlash(""), 60);
+    setFlash(cls);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = setTimeout(() => setFlash(""), flashHoldMs(reduced));
     return () => clearTimeout(t);
   }, [price]);
   return flash;
@@ -40,7 +43,7 @@ function Row(props: {
       className={`cursor-pointer border-b border-line/50 hover:bg-white/5 ${props.selected ? "bg-primary/10" : ""}`}
     >
       <td className="px-2 py-1 font-semibold">{props.ticker}</td>
-      <td className={`flash-fade px-2 py-1 text-right font-mono ${flash || "flash-fade"}`}>
+      <td className={`flash-fade px-2 py-1 text-right font-mono ${flash}`}>
         {price ? money(price.price) : "--"}
       </td>
       <td className={`px-2 py-1 text-right font-mono ${price ? pnlColor(price.daily_change_percent) : ""}`}>
