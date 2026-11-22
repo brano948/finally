@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Trading Terminal Frontend
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-11-22T16:20:37.197Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-11-22T16:30:02.289Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 05 execution started
-state_head: af8ea9024db291a50742603c370745ee25994136
+state_head: 74037df6ff5445b40cc2abe3a4c5b12d59a4d18b
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 26
-  completed_plans: 18
+  completed_plans: 19
   percent: 57
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 ## Current Position
 
 Phase: 05 (Trading Terminal Frontend) — EXECUTING
-Plan: 3 of 8
+Plan: 4 of 8
 Status: Ready to execute
 Last activity: 2026-11-22 — Phase 05 execution started
 
@@ -75,6 +75,7 @@ Progress: [██████░░░░] 57%
 | Phase 06 P03 | 20 min | 3 tasks | 6 files |
 | Phase 06 P04 | 15 min | 2 tasks | 1 files |
 | Phase 05 P01 | 6 min | 3 tasks | 30 files |
+| Phase 05 P03 | 5 min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -116,6 +117,9 @@ Recent decisions affecting current work:
 - [Phase 06]: Real LLM path uses explicit auth_token and base_url so ANTHROPIC_API_KEY cannot override the token — LLM-01 / T-6-09
 - [Phase 06]: Strategy chain: 401/403, 429, 5xx, timeout and connection errors stop at once; 400/404/422 and malformed replies advance — LLM-02, LLM-03, LLM-05
 - [Phase 05]: 05-01: root .gitignore anchors /lib/ and /lib64/ so frontend/lib is tracked; Vitest config is ESM .mts with alias from import.meta.url
+- [Phase 05]: pnlFill alpha rounded to hundredths so rgba strings carry no float noise
+- [Phase 05]: Connection status: closed error reopens after 2000 ms; connecting error arms one 5000 ms down timer; all paths go through nextStatus
+- [Phase 05]: errorMessage passes server detail only for 400 and 404; 500, 502 and network failures use fixed UI-SPEC copy
 
 ### Pending Todos
 
@@ -155,6 +159,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-22T14:26:50.497Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-11-22T16:29:52.562Z
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None

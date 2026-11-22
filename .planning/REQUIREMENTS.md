@@ -129,7 +129,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 - [x] **TEST-01**: `uv run --extra dev pytest` and `uv run --extra dev ruff check app/ tests/` pass; the suite includes a health route test and a fresh-database seed test
 - [x] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
-- [ ] **TEST-03**: Frontend tests cover the price-flash trigger on a price change and the portfolio calculations (heatmap percentages and totals)
+- [x] **TEST-03**: Frontend tests cover the price-flash trigger on a price change and the portfolio calculations (heatmap percentages and totals)
 - [x] **TEST-04**: Backend tests cover LLM reply parsing for valid schema shapes and malformed responses, and trade validation within the chat flow
 - [ ] **TEST-05**: Playwright E2E, run from the host against the container started by `test/compose.test.yml` with `LLM_MOCK=true`, checks fresh start: ten default tickers stream and cash shows $10,000
 - [ ] **TEST-06**: E2E checks that adding and removing a watchlist ticker works, and that a buy and a sell update cash, positions, heatmap and P&L chart
@@ -240,7 +240,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEPLOY-07 | Phase 7 | Pending |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 2 | Complete |
-| TEST-03 | Phase 5 | Pending |
+| TEST-03 | Phase 5 | Complete |
 | TEST-04 | Phase 6 | Complete |
 | TEST-05 | Phase 7 | Pending |
 | TEST-06 | Phase 7 | Pending |
