@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: AI Chat
 status: executing
-stopped_at: Completed 06-03-PLAN.md
-last_updated: "2026-11-22T13:46:25.422Z"
+stopped_at: Completed 06-04-PLAN.md
+last_updated: "2026-11-22T14:13:56.196Z"
 last_activity: 2026-11-21
 last_activity_desc: Phase 06 execution started
-state_head: b2927db5a0eac7b8aebbd23604f32cc51dad0be3
+state_head: c5a7374f2efd29bd1544a131dec21ac7398ad13d
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 26
-  completed_plans: 15
+  completed_plans: 16
   percent: 57
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 ## Current Position
 
 Phase: 06 (AI Chat) — EXECUTING
-Plan: 4 of 6
+Plan: 5 of 6
 Status: Ready to execute
 Last activity: 2026-11-21 — Phase 06 execution started
 
@@ -73,6 +73,7 @@ Progress: [██████░░░░] 57%
 | Phase 06 P01 | 4 min | 3 tasks | 7 files |
 | Phase 06 P02 | 10 min | 3 tasks | 6 files |
 | Phase 06 P03 | 20 min | 3 tasks | 6 files |
+| Phase 06 P04 | 15 min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -121,12 +122,26 @@ None yet.
 ### Blockers/Concerns
 
 - [Phase 2] Inside a `db.write()` block, `db.query()` returns pre-transaction data; read through the `conn` that `write()` yields
-- [Phase 6] The real LLM gateway path has never run (token was expired, 401). A valid `ANTHROPIC_AUTH_TOKEN` is needed to verify Phase 6 success criterion 4; the first `/api/chat` increment must also test native structured output support
+- [Phase 6] RESOLVED in 06-04: the real gateway path ran with a valid token and native structured output won (recorded below)
 - [Phase 7] Podman port forwarding to `localhost:8000` on Windows/WSL is unreliable; may need a documented workaround (DEPLOY-06)
 - [Repo] An untracked file named `NUL` at the repo root is a Windows reserved name and can break `git add -A`; delete it (`rm ./NUL` from Git Bash) or stage files by explicit path
 - [All] An uncommitted prior implementation sits in the working tree; consult it but do not assume it is correct (`.planning/codebase/`)
 - Pre-existing flaky test test_latest_snapshot_matches_valuation (equal recorded_at ordering); see deferred-items.md
 - Pre-existing flaky test tests/services/test_valuation.py::test_latest_snapshot_matches_valuation (fails intermittently in full suite; see phases/03-watchlist-and-reset/deferred-items.md)
+
+## Phase 6 observations
+
+Live gateway run of plan 06-04 on 2026-11-22: server on port 8001, LLM_MOCK false, temporary database, real credentials from the project .env.
+
+- Winning strategy: native. The server log line `LLM reply via strategy native` appeared for both successful chats, each after exactly one gateway request. forced_tool and json_text were never needed.
+- Portfolio question ("What is my cash balance and how many positions do I hold?"): 200, reply cites cash of $10,000.00 and 0 positions, no actions.
+- Chat trade ("buy 2 MSFT"): 200, one executed buy of 2 MSFT in actions.trades through execute_trade, filled at the cache price; GET /api/portfolio then shows an MSFT position of quantity 2 and cash reduced to 9160.38.
+- Gateway status for unsupported output_config (A1): no rejection status was observed because the gateway accepted output_config on the first request, so native succeeded and no fallback ran. A1 is neither confirmed nor contradicted; the ADVANCE classes stay as built. Not proven: that the gateway enforces the schema rather than the model happening to answer in schema-shaped JSON (Pitfall 5). The extra-required-field probe was not run.
+- Bearer auth (A8): confirmed, the gateway answered 200 to the SDK's Authorization Bearer header.
+- Latency (A2, A3): 3.02 s for the portfolio question and 2.19 s for the trade. Well inside the 30 s per-call timeout and the 180000 ms dev proxy timeout, so A2 and A3 hold with wide margin.
+- Bad token: with an invalid token supplied as a process environment override only, "buy 1 AAPL" returned 503 chat_unavailable with detail "AI gateway rejected the token" in 0.6 s. The log shows exactly 1 gateway request ending 401 Unauthorized and the warning `LLM auth failed: status 401`. Nothing was executed (portfolio unchanged at $10,000.00, no positions).
+- Token absence check: the real token value occurred 0 times in the captured server logs and the response body; the bad-token literal occurred 0 times in the captured logs; the strings bearer and auth_token occurred 0 times in the logs.
+- Cleanup: all servers stopped, temporary databases and logs deleted, the project .env untouched and untracked.
 
 ## Deferred Items
 
@@ -138,6 +153,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-22T13:46:24.620Z
-Stopped at: Completed 06-03-PLAN.md
+Last session: 2026-11-22T14:13:55.362Z
+Stopped at: Completed 06-04-PLAN.md
 Resume file: None

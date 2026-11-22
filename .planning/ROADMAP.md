@@ -133,11 +133,11 @@ Plans:
   3. A failed action (insufficient cash, duplicate watchlist add) shows inline as failed with its error text without failing the reply, and the other actions in that reply still run; a malformed model reply that still fails after one retry returns 503 `chat_unavailable` and executes nothing (backend tests cover valid and malformed reply parsing and trade validation in the chat flow)
   4. With a valid token and no `LLM_MOCK`, a portfolio question gets a data-driven answer, "buy 2 MSFT" executes through the shared trade service, the log names which strategy succeeded (native structured output, forced tool call, or JSON text), and an auth failure returns 503 `chat_unavailable` immediately without trying the other strategies
   5. With no `ANTHROPIC_AUTH_TOKEN` and `LLM_MOCK` not `true`, the app still starts, the chat panel shows an error that names the missing token, and trading and the watchlist keep working
-**Plans**: 3/6 plans executed
+**Plans**: 4/6 plans executed
 - [x] 06-01: Reply schema, mock rules, env-clearing test fixture
 - [x] 06-02: POST/GET /api/chat, shared action runner, chat lock, missing-token 503
 - [x] 06-03: Anthropic SDK client and three-strategy structured-output chain (checkpoint: package legitimacy)
-- [ ] 06-04: Live gateway verification (checkpoint: valid token)
+- [x] 06-04: Live gateway verification (checkpoint: valid token)
 - [ ] 06-05: ChatPanel rewrite and chat tests
 - [ ] 06-06: Page wiring, layout test, dev proxy timeout, frontend gates
 **UI hint**: yes
@@ -166,5 +166,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 3. Watchlist and Reset | 2/2 | Complete | 2026-11-19 |
 | 4. Live Price Stream | 2/2 | Complete    | 2026-11-20 |
 | 5. Trading Terminal Frontend | 0/8 | Not started | - |
-| 6. AI Chat | 3/6 | In Progress | - |
+| 6. AI Chat | 4/6 | In Progress | - |
 | 7. Container, Scripts and E2E | 0/TBD | Not started | - |
