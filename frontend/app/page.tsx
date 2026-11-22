@@ -104,7 +104,7 @@ export default function Home() {
         onReset={reset}
       />
       {loadError && <LoadBanner onRetry={refresh} />}
-      <main className="grid min-h-0 flex-1 grid-cols-[minmax(320px,380px)_1fr] gap-1 p-1">
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1 p-1 lg:grid-cols-[minmax(320px,380px)_1fr]">
         <Watchlist
           tickers={tickers}
           prices={prices}
@@ -115,14 +115,14 @@ export default function Home() {
           onAdd={addTicker}
           onRemove={removeTicker}
         />
-        <div className="grid min-h-0 grid-rows-[2fr_1.2fr_auto_1fr] gap-1">
+        <div className="contents lg:grid lg:min-h-0 lg:grid-rows-[2fr_1.2fr_1fr_auto] lg:gap-1">
           <MainChart ticker={selected ?? ""} data={history[selected ?? ""] ?? []} />
-          <div className="grid min-h-0 grid-cols-2 gap-1">
+          <div className="grid min-h-0 grid-cols-1 gap-1 md:grid-cols-2">
             <Heatmap positions={positions} />
             <PnlChart snapshots={snapshots} />
           </div>
-          <TradeBar key={resetCount} selected={selected ?? ""} onTrade={trade} />
           <PositionsTable positions={positions} onSelect={setSelected} />
+          <TradeBar key={resetCount} selected={selected ?? ""} onTrade={trade} />
         </div>
       </main>
     </div>
