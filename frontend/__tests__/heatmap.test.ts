@@ -10,7 +10,6 @@ const base: Position = {
   current_price: 100,
   market_value: 100,
   unrealized_pnl: 0,
-  pnl_percent: 0,
   pct_change: 0,
 };
 

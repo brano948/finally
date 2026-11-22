@@ -17,7 +17,6 @@ export interface Position {
   current_price: number;
   market_value: number;
   unrealized_pnl: number;
-  pnl_percent: number;
   /** Fraction of average cost, as sent by the backend. */
   pct_change: number;
 }

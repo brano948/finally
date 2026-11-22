@@ -1,35 +1,40 @@
-import { money, pct, pnlColor } from "@/lib/format";
-import type { Position } from "@/lib/types";
+import { toPositionRows, type Tone } from "@/lib/positions";
+import type { PositionView } from "@/lib/portfolio";
 import { Panel } from "./Panel";
 
-const HEADERS = ["Ticker", "Qty", "Avg cost", "Price", "P&L", "%"];
+const TONE_CLASS: Record<Tone, string> = {
+  up: "text-up",
+  down: "text-down",
+  flat: "text-muted",
+};
 
-export function PositionsTable({ positions }: { positions: Position[] }) {
+const NUM = "whitespace-nowrap px-2 py-1 text-right font-mono";
+const HEAD = "sticky top-0 bg-panel px-2 py-1 font-normal";
+
+export function PositionsTable({ positions }: { positions: PositionView[] }) {
+  const rows = toPositionRows(positions);
   return (
     <Panel title="Positions">
       <table className="w-full text-sm" data-testid="positions">
         <thead className="text-xs text-muted">
           <tr>
-            {HEADERS.map((h, i) => (
-              <th key={h} className={`px-2 py-1 ${i ? "text-right" : "text-left"}`}>
-                {h}
-              </th>
-            ))}
+            <th scope="col" className={`${HEAD} text-left`}>Ticker</th>
+            <th scope="col" className={`${HEAD} text-right`}>Qty</th>
+            <th scope="col" className={`${HEAD} text-right`}>Avg cost</th>
+            <th scope="col" className={`${HEAD} text-right`}>Price</th>
+            <th scope="col" className={`${HEAD} text-right`}>P&amp;L</th>
+            <th scope="col" className={`${HEAD} text-right`}>%</th>
           </tr>
         </thead>
         <tbody>
-          {positions.map((p) => (
-            <tr key={p.ticker} data-testid={`pos-${p.ticker}`} className="border-t border-line/50">
-              <td className="px-2 py-1 font-semibold">{p.ticker}</td>
-              <td className="px-2 py-1 text-right font-mono">{p.quantity}</td>
-              <td className="px-2 py-1 text-right font-mono">{money(p.avg_cost)}</td>
-              <td className="px-2 py-1 text-right font-mono">{money(p.current_price)}</td>
-              <td className={`px-2 py-1 text-right font-mono ${pnlColor(p.unrealized_pnl)}`}>
-                {money(p.unrealized_pnl)}
-              </td>
-              <td className={`px-2 py-1 text-right font-mono ${pnlColor(p.pnl_percent)}`}>
-                {pct(p.pnl_percent)}
-              </td>
+          {rows.map((r) => (
+            <tr key={r.ticker} data-testid={`pos-${r.ticker}`} className="border-t border-line/50">
+              <td className="px-2 py-1 font-semibold">{r.ticker}</td>
+              <td className={NUM}>{r.qty}</td>
+              <td className={NUM}>{r.avgCost}</td>
+              <td className={NUM}>{r.price}</td>
+              <td className={`${NUM} ${TONE_CLASS[r.tone]}`}>{r.pnl}</td>
+              <td className={`${NUM} ${TONE_CLASS[r.tone]}`}>{r.pctText}</td>
             </tr>
           ))}
         </tbody>
