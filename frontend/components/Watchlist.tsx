@@ -39,14 +39,21 @@ function Row(props: {
   return (
     <tr
       data-testid={`watch-${props.ticker}`}
+      tabIndex={0}
       onClick={props.onSelect}
-      className={`cursor-pointer border-b border-line/50 hover:bg-white/5 ${props.selected ? "bg-primary/10" : ""}`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          props.onSelect();
+        }
+      }}
+      className={`cursor-pointer border-b border-line/50 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2 ${props.selected ? "bg-primary/10" : ""}`}
     >
-      <td className="px-2 py-1 font-semibold">{props.ticker}</td>
-      <td className={`flash-fade px-2 py-1 text-right font-mono ${flash}`}>
+      <td className={`whitespace-nowrap border-l-2 px-2 py-1 font-semibold ${props.selected ? "border-primary" : "border-transparent"}`}>{props.ticker}</td>
+      <td className={`flash-fade whitespace-nowrap px-2 py-1 text-right font-mono ${flash}`}>
         {price ? money(price.price) : "--"}
       </td>
-      <td className={`px-2 py-1 text-right font-mono ${price ? pnlColor(price.daily_change_percent) : ""}`}>
+      <td className={`whitespace-nowrap px-2 py-1 text-right font-mono ${price ? pnlColor(price.daily_change_percent) : ""}`}>
         {price ? pct(price.daily_change_percent) : ""}
       </td>
       <td className="px-1">
@@ -59,7 +66,7 @@ function Row(props: {
             e.stopPropagation();
             props.onRemove();
           }}
-          className="text-muted hover:text-down"
+          className="px-2 py-1 text-muted hover:text-down focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
         >
           x
         </button>
@@ -109,9 +116,9 @@ export function Watchlist(props: {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Add ticker"
-          className="w-full border border-line bg-bg px-2 py-1 text-sm uppercase"
+          className="w-full border border-line bg-bg px-2 py-1 text-sm uppercase focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
         />
-        <button className="bg-submit px-3 text-sm">Add</button>
+        <button className="bg-submit px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2">Add</button>
       </form>
     </Panel>
   );

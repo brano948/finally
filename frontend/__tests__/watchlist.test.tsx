@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Watchlist } from "@/components/Watchlist";
 import type { Price } from "@/lib/types";
@@ -65,4 +65,30 @@ test("a change mid-fade restarts the hold", () => {
   expect(cell()).toHaveClass("flash-up");
   act(() => { vi.advanceTimersByTime(50); });
   expect(cell()).not.toHaveClass("flash-up");
+});
+
+test("Enter and Space select the row from the keyboard", () => {
+  const onSelect = vi.fn();
+  render(
+    <Watchlist tickers={["AAPL"]} prices={{ AAPL: price(100) }} history={{}} selected=""
+      onSelect={onSelect} onAdd={async () => {}} onRemove={() => {}} />,
+  );
+  const row = screen.getByTestId("watch-AAPL");
+  fireEvent.keyDown(row, { key: "Enter" });
+  fireEvent.keyDown(row, { key: " " });
+  expect(onSelect).toHaveBeenCalledTimes(2);
+  expect(onSelect).toHaveBeenCalledWith("AAPL");
+});
+
+test("a ticker with no price shows a dash and an empty change cell and stays selectable", () => {
+  const onSelect = vi.fn();
+  render(
+    <Watchlist tickers={["AAPL"]} prices={{}} history={{}} selected=""
+      onSelect={onSelect} onAdd={async () => {}} onRemove={() => {}} />,
+  );
+  const cells = screen.getByTestId("watch-AAPL").querySelectorAll("td");
+  expect(cells[1]).toHaveTextContent("--");
+  expect(cells[2]).toHaveTextContent(/^$/);
+  fireEvent.click(screen.getByTestId("watch-AAPL"));
+  expect(onSelect).toHaveBeenCalledWith("AAPL");
 });

@@ -5,7 +5,7 @@ import { Line, LineChart, YAxis } from "recharts";
 export function Sparkline({ data, up }: { data: number[]; up: boolean }) {
   const points = data.map((v, i) => ({ i, v }));
   return (
-    <LineChart width={80} height={24} data={points}>
+    <LineChart width={96} height={24} data={points}>
       <YAxis hide domain={["dataMin", "dataMax"]} />
       <Line
         dataKey="v"
