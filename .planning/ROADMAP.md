@@ -109,14 +109,14 @@ Plans:
   3. Clicking a watchlist ticker shows a larger price-over-time chart for it in the main chart area
   4. Entering AAPL and a quantity and pressing Buy executes with no confirmation dialog: cash falls, a position row appears (ticker, quantity, avg cost, current price, unrealized P&L, % change), a heatmap rectangle appears sized by weight and colored by P&L %, and the P&L chart shows data points from the 30-second and post-trade snapshots; Sell reverses it
   5. The Reset action returns the screen to $10,000, no positions and the default watchlist; frontend tests for the flash trigger and the portfolio calculations pass
-**Plans**: 4/8 plans executed
+**Plans**: 5/8 plans executed
 
 Plans:
 - [x] 05-01-PLAN.md - Scaffold baseline, vitest config, README (wave 1)
 - [x] 05-02-PLAN.md - Backend SPA fallback for the static export (wave 1)
 - [x] 05-03-PLAN.md - Price stream state machine, portfolio math, API errors (wave 2)
 - [x] 05-04-PLAN.md - Watchlist, sparklines, price flash (wave 3)
-- [ ] 05-05-PLAN.md - Header, trade bar, load banner, reset, selection (wave 4)
+- [x] 05-05-PLAN.md - Header, trade bar, load banner, reset, selection (wave 4)
 - [ ] 05-06-PLAN.md - Heatmap and P&L chart (wave 5)
 - [ ] 05-07-PLAN.md - Positions table and main chart (wave 5)
 - [ ] 05-08-PLAN.md - Layout, responsive, production build, final gates (wave 6)
@@ -165,6 +165,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 2. Portfolio, Trading and Snapshots | 5/5 | Complete    | 2026-11-19 |
 | 3. Watchlist and Reset | 2/2 | Complete | 2026-11-19 |
 | 4. Live Price Stream | 2/2 | Complete    | 2026-11-20 |
-| 5. Trading Terminal Frontend | 4/8 | In Progress | - |
+| 5. Trading Terminal Frontend | 5/8 | In Progress | - |
 | 6. AI Chat | 4/6 | In Progress | - |
 | 7. Container, Scripts and E2E | 0/TBD | Not started | - |

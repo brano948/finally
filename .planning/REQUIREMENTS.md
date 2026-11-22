@@ -82,16 +82,16 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 ### Frontend
 
 - [x] **UI-01**: FastAPI serves the Next.js static export at `/` on port 8000; any unknown non-`/api` path returns `index.html`
-- [ ] **UI-02**: The header shows live total portfolio value, cash balance and a connection dot: green (connected), yellow (reconnecting), red (disconnected)
+- [x] **UI-02**: The header shows live total portfolio value, cash balance and a connection dot: green (connected), yellow (reconnecting), red (disconnected)
 - [x] **UI-03**: The watchlist grid shows each ticker's price, daily change % and a sparkline built from SSE ticks since page load, capped at 120 points per ticker
 - [x] **UI-04**: A price cell flashes green on an uptick and red on a downtick, fading over about 500 ms via a CSS transition
 - [ ] **UI-05**: Clicking a watchlist ticker shows it in the main chart area as a larger price-over-time chart
 - [ ] **UI-06**: The portfolio heatmap is a Recharts treemap: rectangles sized by portfolio weight, colored green for unrealized profit and red for loss, using P&L % versus average cost
 - [ ] **UI-07**: The P&L chart plots total portfolio value from `/api/portfolio/history`, with the starting $10,000 as baseline
 - [ ] **UI-08**: The positions table shows ticker, quantity, avg cost, current price, unrealized P&L and % change for every position
-- [ ] **UI-09**: The trade bar takes a ticker, a quantity and Buy or Sell buttons; a click executes a market order immediately with no confirmation dialog, and the portfolio panels update
-- [ ] **UI-10**: A single Reset action calls `POST /api/portfolio/reset` and refreshes the panels to the default state
-- [ ] **UI-11**: A "market closed" label appears only while `market_closed` is true
+- [x] **UI-09**: The trade bar takes a ticker, a quantity and Buy or Sell buttons; a click executes a market order immediately with no confirmation dialog, and the portfolio panels update
+- [x] **UI-10**: A single Reset action calls `POST /api/portfolio/reset` and refreshes the panels to the default state
+- [x] **UI-11**: A "market closed" label appears only while `market_closed` is true
 - [ ] **UI-12**: The page uses a dark terminal theme: backgrounds near `#0d1117` or `#1a1a2e`, muted gray borders, accent `#ecad0a`, blue `#209dd7`, purple `#753991` on submit buttons; styled with Tailwind; optimized for wide screens and usable on tablet
 - [ ] **UI-13**: The AI chat panel is a docked, collapsible sidebar with a message input, scrolling history loaded from `GET /api/chat` on page load, a loading indicator while waiting, and inline confirmations for executed and failed trades and watchlist changes
 - [ ] **UI-14**: When the chat token is missing, the chat panel shows a clear error that names the missing token; the rest of the app keeps working
@@ -205,16 +205,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SSE-02 | Phase 4 | Complete |
 | SSE-03 | Phase 4 | Complete |
 | UI-01 | Phase 5 | Complete |
-| UI-02 | Phase 5 | Pending |
+| UI-02 | Phase 5 | Complete |
 | UI-03 | Phase 5 | Complete |
 | UI-04 | Phase 5 | Complete |
 | UI-05 | Phase 5 | Pending |
 | UI-06 | Phase 5 | Pending |
 | UI-07 | Phase 5 | Pending |
 | UI-08 | Phase 5 | Pending |
-| UI-09 | Phase 5 | Pending |
-| UI-10 | Phase 5 | Pending |
-| UI-11 | Phase 5 | Pending |
+| UI-09 | Phase 5 | Complete |
+| UI-10 | Phase 5 | Complete |
+| UI-11 | Phase 5 | Complete |
 | UI-12 | Phase 5 | Pending |
 | UI-13 | Phase 6 | Pending |
 | UI-14 | Phase 6 | Pending |
