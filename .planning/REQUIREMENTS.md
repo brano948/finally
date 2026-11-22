@@ -109,11 +109,11 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### LLM
 
-- [ ] **LLM-01**: With `LLM_MOCK` not `true`, the backend calls the Anthropic Python SDK configured from `.env` (`ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`), passing `ANTHROPIC_MODEL` as `model`; no model, endpoint or token is hardcoded
-- [ ] **LLM-02**: Structured output is requested through a fallback chain: native SDK structured output, then a forced tool call, then JSON parsed from text with one retry; the chain stops at the first strategy that yields a valid reply, and the strategy that succeeded is logged
-- [ ] **LLM-03**: An authentication error (401 or 403) from the gateway fails immediately with 503 `chat_unavailable` and a detail message, without trying the remaining strategies
+- [x] **LLM-01**: With `LLM_MOCK` not `true`, the backend calls the Anthropic Python SDK configured from `.env` (`ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`), passing `ANTHROPIC_MODEL` as `model`; no model, endpoint or token is hardcoded
+- [x] **LLM-02**: Structured output is requested through a fallback chain: native SDK structured output, then a forced tool call, then JSON parsed from text with one retry; the chain stops at the first strategy that yields a valid reply, and the strategy that succeeded is logged
+- [x] **LLM-03**: An authentication error (401 or 403) from the gateway fails immediately with 503 `chat_unavailable` and a detail message, without trying the remaining strategies
 - [x] **LLM-04**: If `ANTHROPIC_AUTH_TOKEN` is missing and `LLM_MOCK` is not `true`, the app still starts; `POST /api/chat` returns 503 `chat_unavailable` with a detail that says the token is missing; trading and watchlist endpoints keep working
-- [ ] **LLM-05**: The reply parser accepts any valid reply (`message` required; `trades` and `watchlist_changes` optional, default empty); a malformed reply that still fails after the retry returns 503 `chat_unavailable` and executes no trades
+- [x] **LLM-05**: The reply parser accepts any valid reply (`message` required; `trades` and `watchlist_changes` optional, default empty); a malformed reply that still fails after the retry returns 503 `chat_unavailable` and executes no trades
 
 ### Deployment
 
@@ -226,11 +226,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CHAT-06 | Phase 6 | Complete |
 | CHAT-07 | Phase 6 | Complete |
 | CHAT-08 | Phase 3 | Complete |
-| LLM-01 | Phase 6 | Pending |
-| LLM-02 | Phase 6 | Pending |
-| LLM-03 | Phase 6 | Pending |
+| LLM-01 | Phase 6 | Complete |
+| LLM-02 | Phase 6 | Complete |
+| LLM-03 | Phase 6 | Complete |
 | LLM-04 | Phase 6 | Complete |
-| LLM-05 | Phase 6 | Pending |
+| LLM-05 | Phase 6 | Complete |
 | DEPLOY-01 | Phase 7 | Pending |
 | DEPLOY-02 | Phase 7 | Pending |
 | DEPLOY-03 | Phase 7 | Pending |

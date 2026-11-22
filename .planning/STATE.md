@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: AI Chat
 status: executing
-stopped_at: Completed 06-02-PLAN.md
-last_updated: "2026-11-21T22:47:11.248Z"
+stopped_at: Completed 06-03-PLAN.md
+last_updated: "2026-11-22T13:46:25.422Z"
 last_activity: 2026-11-21
 last_activity_desc: Phase 06 execution started
-state_head: 9bc9dabdd3c8f02d6a730ad71979b18aacac35d6
+state_head: b2927db5a0eac7b8aebbd23604f32cc51dad0be3
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 26
-  completed_plans: 14
-  percent: 54
+  completed_plans: 15
+  percent: 57
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 ## Current Position
 
 Phase: 06 (AI Chat) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
 Last activity: 2026-11-21 — Phase 06 execution started
 
-Progress: [█████░░░░░] 54%
+Progress: [██████░░░░] 57%
 
 ## Performance Metrics
 
@@ -72,6 +72,7 @@ Progress: [█████░░░░░] 54%
 | Phase 04 P02 | 8 min | 2 tasks | 2 files |
 | Phase 06 P01 | 4 min | 3 tasks | 7 files |
 | Phase 06 P02 | 10 min | 3 tasks | 6 files |
+| Phase 06 P03 | 20 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,8 @@ Recent decisions affecting current work:
 - [Phase 06]: Mock add token regex bounded to 5 ASCII chars (ASCII flag); buyer and buyback trigger mock buy as the literal spec reading (A7); null action lists parse as empty (A6)
 - [Phase 06]: get_reply is the single seam for the chat reply source; 06-03 replaces only its fail-closed line
 - [Phase 06]: A chat 503 stores nothing and executes nothing (A4); build_context/recent_history built but wired by 06-03
+- [Phase 06]: Real LLM path uses explicit auth_token and base_url so ANTHROPIC_API_KEY cannot override the token — LLM-01 / T-6-09
+- [Phase 06]: Strategy chain: 401/403, 429, 5xx, timeout and connection errors stop at once; 400/404/422 and malformed replies advance — LLM-02, LLM-03, LLM-05
 
 ### Pending Todos
 
@@ -135,6 +138,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-21T22:47:10.527Z
-Stopped at: Completed 06-02-PLAN.md
+Last session: 2026-11-22T13:46:24.620Z
+Stopped at: Completed 06-03-PLAN.md
 Resume file: None
