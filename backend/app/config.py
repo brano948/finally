@@ -18,6 +18,11 @@ def db_path() -> Path:
     return Path(os.environ.get("DB_PATH", ROOT / "db" / "finally.db"))
 
 
+def static_dir() -> Path:
+    """Static frontend export: STATIC_DIR env var, else <root>/frontend/out; read at call time."""
+    return Path(os.environ.get("STATIC_DIR", ROOT / "frontend" / "out"))
+
+
 def llm_mock() -> bool:
     """True when LLM_MOCK is the word true (any case); read at call time."""
     return os.environ.get("LLM_MOCK", "").lower() == "true"

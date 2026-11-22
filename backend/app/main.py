@@ -6,9 +6,10 @@ from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 
-from app.config import db_path
+from app.config import db_path, static_dir
 from app.db import Database
 from app.errors import register_handlers
+from app.frontend import mount_frontend
 from app.market import PriceCache, create_market_data_source, create_stream_router
 from app.routes import chat, health, portfolio, watchlist
 from app.services import snapshots
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
     app.include_router(watchlist.router)
     app.include_router(chat.router)
     app.include_router(create_stream_router(app.state.cache, app.state.source))
+    mount_frontend(app, static_dir())
     return app
 
 
