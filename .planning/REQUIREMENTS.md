@@ -86,8 +86,8 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [x] **UI-03**: The watchlist grid shows each ticker's price, daily change % and a sparkline built from SSE ticks since page load, capped at 120 points per ticker
 - [x] **UI-04**: A price cell flashes green on an uptick and red on a downtick, fading over about 500 ms via a CSS transition
 - [ ] **UI-05**: Clicking a watchlist ticker shows it in the main chart area as a larger price-over-time chart
-- [ ] **UI-06**: The portfolio heatmap is a Recharts treemap: rectangles sized by portfolio weight, colored green for unrealized profit and red for loss, using P&L % versus average cost
-- [ ] **UI-07**: The P&L chart plots total portfolio value from `/api/portfolio/history`, with the starting $10,000 as baseline
+- [x] **UI-06**: The portfolio heatmap is a Recharts treemap: rectangles sized by portfolio weight, colored green for unrealized profit and red for loss, using P&L % versus average cost
+- [x] **UI-07**: The P&L chart plots total portfolio value from `/api/portfolio/history`, with the starting $10,000 as baseline
 - [ ] **UI-08**: The positions table shows ticker, quantity, avg cost, current price, unrealized P&L and % change for every position
 - [x] **UI-09**: The trade bar takes a ticker, a quantity and Buy or Sell buttons; a click executes a market order immediately with no confirmation dialog, and the portfolio panels update
 - [x] **UI-10**: A single Reset action calls `POST /api/portfolio/reset` and refreshes the panels to the default state
@@ -209,8 +209,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-03 | Phase 5 | Complete |
 | UI-04 | Phase 5 | Complete |
 | UI-05 | Phase 5 | Pending |
-| UI-06 | Phase 5 | Pending |
-| UI-07 | Phase 5 | Pending |
+| UI-06 | Phase 5 | Complete |
+| UI-07 | Phase 5 | Complete |
 | UI-08 | Phase 5 | Pending |
 | UI-09 | Phase 5 | Complete |
 | UI-10 | Phase 5 | Complete |
