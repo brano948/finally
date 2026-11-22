@@ -1,18 +1,18 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 06
-current_phase_name: AI Chat
+current_phase: 05
+current_phase_name: Trading Terminal Frontend
 status: executing
-stopped_at: Completed 06-04-PLAN.md
-last_updated: "2026-11-22T14:13:56.196Z"
-last_activity: 2026-11-21
-last_activity_desc: Phase 06 execution started
-state_head: c5a7374f2efd29bd1544a131dec21ac7398ad13d
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-11-22T14:26:51.268Z"
+last_activity: 2026-11-22
+last_activity_desc: Phase 05 execution started
+state_head: f20ac14e6a2bb6dd9bf5da04aac6fd25f73db367
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 26
-  completed_plans: 16
+  completed_plans: 17
   percent: 57
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-18)
 
 **Core value:** A user opens `http://localhost:8000` and immediately sees live-streaming prices, a $10k portfolio they can trade instantly, and an AI assistant that can execute trades through natural language, all from one container with no login.
-**Current focus:** Phase 06 — AI Chat
+**Current focus:** Phase 05 — Trading Terminal Frontend
 
 ## Current Position
 
-Phase: 06 (AI Chat) — EXECUTING
-Plan: 5 of 6
+Phase: 05 (Trading Terminal Frontend) — EXECUTING
+Plan: 2 of 8
 Status: Ready to execute
-Last activity: 2026-11-21 — Phase 06 execution started
+Last activity: 2026-11-22 — Phase 05 execution started
 
 Progress: [██████░░░░] 57%
 
@@ -74,6 +74,7 @@ Progress: [██████░░░░] 57%
 | Phase 06 P02 | 10 min | 3 tasks | 6 files |
 | Phase 06 P03 | 20 min | 3 tasks | 6 files |
 | Phase 06 P04 | 15 min | 2 tasks | 1 files |
+| Phase 05 P01 | 6 min | 3 tasks | 30 files |
 
 ## Accumulated Context
 
@@ -114,6 +115,7 @@ Recent decisions affecting current work:
 - [Phase 06]: A chat 503 stores nothing and executes nothing (A4); build_context/recent_history built but wired by 06-03
 - [Phase 06]: Real LLM path uses explicit auth_token and base_url so ANTHROPIC_API_KEY cannot override the token — LLM-01 / T-6-09
 - [Phase 06]: Strategy chain: 401/403, 429, 5xx, timeout and connection errors stop at once; 400/404/422 and malformed replies advance — LLM-02, LLM-03, LLM-05
+- [Phase 05]: 05-01: root .gitignore anchors /lib/ and /lib64/ so frontend/lib is tracked; Vitest config is ESM .mts with alias from import.meta.url
 
 ### Pending Todos
 
@@ -153,6 +155,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-22T14:13:55.362Z
-Stopped at: Completed 06-04-PLAN.md
+Last session: 2026-11-22T14:26:50.497Z
+Stopped at: Completed 05-01-PLAN.md
 Resume file: None
