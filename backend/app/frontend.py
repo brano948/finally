@@ -23,9 +23,17 @@ def mount_frontend(app: FastAPI, root: Path) -> None:
     if not index.is_file():
         return
 
+    def page_for(path: str) -> Path:
+        """The static file the path names when it lies inside root, else the index."""
+        candidate = (root / path.lstrip("/")).resolve()
+        if candidate.is_relative_to(root) and candidate.is_file():
+            return candidate
+        return index
+
     async def handler(request, exc: StarletteHTTPException):
-        if exc.status_code == 404 and request.method == "GET" and not is_api_path(request.url.path):
-            return FileResponse(index)
+        path = request.url.path
+        if exc.status_code == 404 and request.method in ("GET", "HEAD") and not is_api_path(path):
+            return FileResponse(page_for(path))
         return await http_error_handler(request, exc)
 
     app.add_exception_handler(StarletteHTTPException, handler)
