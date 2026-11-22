@@ -10,7 +10,7 @@ from app.config import DEFAULT_USER, llm_mock
 from app.db import Database
 from app.db.database import new_id, now
 from app.errors import AppError
-from app.llm.client import check_configured
+from app.llm.client import ask, check_configured
 from app.llm.mock import mock_reply
 from app.llm.schema import LlmReply
 from app.market import MarketDataSource, PriceCache
@@ -94,12 +94,22 @@ async def store(db: Database, user_text: str, reply_text: str, actions: dict) ->
         )
 
 
-def get_reply(message: str) -> LlmReply:
-    """The mock reply, or a 503 before anything is stored or executed."""
+SYSTEM_PROMPT = (
+    "You are FinAlly, an AI trading assistant inside a simulated trading workstation. "
+    "Analyze the portfolio, suggest trades with reasoning, execute trades when the user asks "
+    "or agrees, and manage the watchlist proactively. Be concise and data-driven. "
+    "Reply only as JSON matching the schema: message, trades (ticker, side, quantity) and "
+    "watchlist_changes (ticker, action). Trades fill at the current price."
+)
+
+
+async def get_reply(db: Database, cache: PriceCache, message: str) -> LlmReply:
+    """The mock reply, or the model reply; a 503 is raised before anything is stored or run."""
     if llm_mock():
         return mock_reply(message)
     check_configured()
-    raise AppError("chat_unavailable", "AI gateway client is not connected yet")
+    text = f"Portfolio context: {build_context(db, cache)}\n\n{message}"
+    return await ask(SYSTEM_PROMPT, [*recent_history(db), {"role": "user", "content": text}])
 
 
 async def handle(
@@ -111,7 +121,7 @@ async def handle(
 ) -> dict:
     """Answer one chat message while holding the chat lock for the whole run."""
     async with lock:
-        reply = get_reply(message)
+        reply = await get_reply(db, cache, message)
         actions = await run_actions(db, cache, source, reply)
         await store(db, message, reply.message, actions)
         return {"message": reply.message, "actions": actions}

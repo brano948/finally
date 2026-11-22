@@ -1,5 +1,8 @@
 """HTTP contract tests for /api/chat."""
 
+from app.errors import AppError
+from app.services import chat as chat_service
+
 
 def test_post_mock_buy_executes_and_returns_actions(frozen_client, monkeypatch):
     monkeypatch.setenv("LLM_MOCK", "true")
@@ -80,13 +83,18 @@ def test_detail_names_missing_variables_without_echoing_values(frozen_client, mo
     assert "sentinel-secret-value" not in detail
 
 
-def test_configured_gateway_without_client_fails_closed(frozen_client, monkeypatch):
+def test_configured_gateway_failure_stores_nothing(frozen_client, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "t")
     monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://gateway.invalid")
     monkeypatch.setenv("ANTHROPIC_MODEL", "m")
+
+    async def failing_ask(system, messages):
+        raise AppError("chat_unavailable", "AI service unavailable, try again")
+
+    monkeypatch.setattr(chat_service, "ask", failing_ask)
     resp = frozen_client.post("/api/chat", json={"message": "buy"})
     assert resp.status_code == 503
-    assert resp.json()["detail"] == "AI gateway client is not connected yet"
+    assert resp.json()["detail"] == "AI service unavailable, try again"
     assert chat_count(frozen_client) == 0
     assert position_count(frozen_client) == 0
 
