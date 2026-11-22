@@ -1,6 +1,6 @@
 ---
 phase: 05-trading-terminal-frontend
-verified: 2026-11-22T18:00:00Z
+verified: 2026-11-22T23:00:00Z
 status: gaps_found
 score: 4/5 roadmap success criteria verified (SC1 partial; every SC also carries browser-only human items)
 covered_files:
@@ -20,49 +20,45 @@ covered_files:
   - .planning/phases/05-trading-terminal-frontend/05-07-SUMMARY.md
   - .planning/phases/05-trading-terminal-frontend/05-08-PLAN.md
   - .planning/phases/05-trading-terminal-frontend/05-08-SUMMARY.md
+  - .planning/phases/05-trading-terminal-frontend/05-09-PLAN.md
+  - .planning/phases/05-trading-terminal-frontend/05-09-SUMMARY.md
+  - .planning/phases/05-trading-terminal-frontend/05-10-PLAN.md
+  - .planning/phases/05-trading-terminal-frontend/05-10-SUMMARY.md
   - backend/app/config.py
   - backend/app/frontend.py
   - backend/app/main.py
-  - frontend/app/globals.css
+  - backend/tests/api/test_frontend.py
+  - frontend/__tests__/dashboard-errors.test.tsx
   - frontend/app/page.tsx
   - frontend/components/Header.tsx
-  - frontend/components/Heatmap.tsx
-  - frontend/components/MainChart.tsx
-  - frontend/components/Panel.tsx
-  - frontend/components/PnlChart.tsx
-  - frontend/components/PositionsTable.tsx
-  - frontend/components/TradeBar.tsx
-  - frontend/components/Watchlist.tsx
-  - frontend/lib/flash.ts
-  - frontend/lib/heatmap.ts
-  - frontend/lib/portfolio.ts
-  - frontend/lib/usePrices.ts
-  - frontend/next.config.ts
-covered_digest: "v4:sha256:31177d3e9606cb30811e62bccf35a625453e399d57a030b0e32b73a7b6c0706f"
+  - frontend/components/LoadBanner.tsx
+covered_digest: "v4:sha256:bdf9a97cdef6a4028a06b52f4ff4f109dd20ccec7bacde6a442eb3fa16492dac"
 behavior_unverified: 3
 overrides_applied: 0
+re_verification:
+  previous_status: gaps_found
+  previous_score: 4/5
+  gaps_closed:
+    - "NUL path: GET /%00 returned 500 (WR-01 original, plan 05-09)"
+    - "Watchlist rejection left no banner (WR-02 original, plan 05-10)"
+    - "Failed reset showed the portfolio-load banner with a Retry that did not retry the reset (WR-03 original, plan 05-10)"
+  gaps_remaining:
+    - "Same fallback defect class on the production runtime: an over-long path segment still returns 500"
+  regressions: []
 gaps:
-  - truth: "SC1 / plan 05-02: an unknown non-/api path returns the index page (and no request path crashes the static fallback)"
+  - truth: "SC1 / UI-01: any unknown non-/api path returns index.html (no request path crashes the static fallback)"
     status: partial
-    reason: "Reproduced: GET /%00 against the real app with STATIC_DIR=frontend/out returns 500 {error: internal_error}. page_for() calls Path.resolve() on a path with an embedded NUL, which raises ValueError inside the 404 handler (review WR-01, disposition still open). Ordinary unknown paths (/, /some/deep/path, /positions/x) return 200 text/html and /api/nope keeps the JSON 404."
+    reason: "The NUL case is fixed, but page_for still calls Path.resolve() unguarded. Reproduced in the project's runtime image (localhost/finally, Python 3.12.16, Linux) with the current backend/app mounted: GET /<300 chars> raises OSError(36, 'File name too long') inside the 404 handler (an ASGI exception, a 500 for a real client). / , /x/y, and a NUL path return 200; /api/zz returns 404. On Windows (the dev host) the same input does not raise, so local pytest cannot catch it. This is review finding WR-01 (05-REVIEW.md), still open in 05-REVIEW-DISPOSITION.md."
     artifacts:
       - path: "backend/app/frontend.py"
-        issue: "line 28 resolves the raw request path with no NUL guard"
+        issue: "page_for guards only NUL; resolve()/is_file() can raise OSError (ENAMETOOLONG) or ValueError on untrusted input"
     missing:
-      - "Return the index (or 404) when the path contains a NUL byte; add a test asserting GET /%00 is not 500"
-  - truth: "Plan 05-05: load failure is surfaced and Retry works; a failed Reset reports a reset-specific error"
-    status: partial
-    reason: "WR-02: refresh() only sets loadError from the portfolio request, so a rejected api.watchlist() leaves an empty watchlist with no banner (page.tsx:36). WR-03: a failed reset calls setLoadError(true), which shows 'Could not load your portfolio.' and Retry calls refresh, not reset (page.tsx:89-91, 106). Neither affects the happy-path goal; both are user-visible error-handling defects, still open in 05-REVIEW-DISPOSITION.md."
-    artifacts:
-      - path: "frontend/app/page.tsx"
-        issue: "loadError ignores watchlist rejection; reset failure reuses the portfolio-load banner"
-    missing:
-      - "setLoadError(p.status === 'rejected' || w.status === 'rejected')"
-      - "A reset-specific error message whose retry calls reset"
+      - "Wrap resolve/is_relative_to/is_file in try/except (OSError, ValueError) returning the index, replacing the NUL special case"
+      - "Add '/' + 'a'*300 to the regression parametrisation (only meaningful in the Linux container or CI)"
 behavior_unverified_items:
   - truth: "Price cell flash fades over about 500 ms (flash-up/flash-down set transition:none for the 100 ms hold, then flash-fade runs a 500 ms background-color transition)"
     test: "Load the page, watch AAPL's price cell on an uptick and a downtick; repeat with prefers-reduced-motion"
-    expected: "Green or red tint (alpha 0.35) appears at once and fades over about 500 ms; with reduced motion the tint shows for 500 ms with no animation"
+    expected: "Green or red tint appears at once and fades over about 500 ms; with reduced motion the tint shows for 500 ms with no animation"
     why_human: "Unit tests assert class presence with fake timers; jsdom runs no CSS, so the transition and alpha are unobserved"
   - truth: "Connection dot goes yellow/red when the stream drops and returns to green on recovery"
     test: "With the page open, stop then restart the backend"
@@ -75,25 +71,28 @@ behavior_unverified_items:
 human_verification:
   - test: "Open http://localhost:8000 through the backend-served build (podman or uvicorn with STATIC_DIR=frontend/out)"
     expected: "Dark terminal loads, ten tickers stream, header shows cash $10,000 and a live Total, dot is green"
-    why_human: "Only the HTTP layer was probed (index served, API and SSE respond); no browser rendered the page"
+    why_human: "No browser has rendered the page; only the HTTP layer and mocked React tests were exercised"
+  - test: "Live NUL and API paths: curl --path-as-is -s -o /dev/null -w '%{http_code}' http://localhost:8000/%00, and the same under /api/"
+    expected: "200 for /%00, 404 for /api/%00 (deferred check from plan 05-09)"
+    why_human: "Plan 05-09 deferred the live curl; unit tests cover it through TestClient"
+  - test: "Stop the backend after page load, click Reset; restart the backend and click Retry (deferred check from plan 05-10)"
+    expected: "Banner 'Could not reset your portfolio.' appears; after restart Retry repeats the reset and clears the banner. Also force a /api/watchlist failure: the load banner appears"
+    why_human: "Unit tests cover the flow with mocked requests; needs a failing real backend"
   - test: "Layout at 375, 768 and 1440 px"
     expected: "1440: two columns, no page scroll, panels scroll internally. 768/375: one stacked column, no horizontal scroll, Watchlist panel not collapsed (it has no minimum height and UI-SPEC wants 320/280/240/240/160 px minimums that are not all set)"
-    why_human: "jsdom has no layout engine; plan 08 SUMMARY lists this as unobserved"
+    why_human: "jsdom has no layout engine; 05-UI-REVIEW.md (16/24) records spec deviations here"
   - test: "Click a watchlist row and a positions row; check main chart and P&L chart"
-    expected: "Main chart switches to that ticker; the two charts' Y-axis columns (64 px each) line up; sticky positions header stays put"
+    expected: "Main chart switches to that ticker; the two charts' Y-axis columns line up; sticky positions header stays put"
     why_human: "Visual alignment and sticky behaviour"
   - test: "Tab through the page"
-    expected: "Visible primary-colour focus ring on Reset, watchlist rows and remove buttons, Add, trade inputs, Buy, Sell"
+    expected: "Visible primary-colour focus ring on Reset, watchlist rows and remove buttons, Add, trade inputs, Buy, Sell, Retry"
     why_human: "Focus-visible rendering"
   - test: "Buy 2 AAPL via the UI, wait 30 s, then Sell, then Reset portfolio"
     expected: "Cash falls, position row and heatmap cell appear, P&L chart shows startup, post-trade and 30 s points; Sell reverses; Reset returns $10,000, no positions, ten default tickers, AAPL selected"
-    why_human: "End to end in a browser. The REST calls were probed with curl (buy returned a fill at 189.95, reset returned 10000) but the React handlers and refresh wiring ran only under mocks"
+    why_human: "End to end in a browser; React handlers and refresh wiring ran only under mocks"
   - test: "Dev server (npm run dev) with the /api rewrite and compress:false"
     expected: "SSE events arrive unbuffered through the rewrite"
-    why_human: "Plan 08 SUMMARY states no dev server was run"
-  - test: "Force a /api/portfolio failure"
-    expected: "Banner 'Could not load your portfolio.' with Retry; see gap WR-02/WR-03 for the known mismatches"
-    why_human: "Needs a failing backend"
+    why_human: "No dev server was run in plan 08"
 ---
 
 # Phase 5: Trading Terminal Frontend Verification Report
@@ -101,88 +100,82 @@ human_verification:
 **Phase Goal:** A user opens `http://localhost:8000` and sees a dark, data-dense terminal with live prices that they can trade from, without any chat yet
 **Verified:** 2026-11-22
 **Status:** gaps_found
-**Re-verification:** No, initial verification
+**Re-verification:** Yes, after gap closure (plans 05-09 and 05-10)
+
+## Re-verification of the Prior Gaps
+
+| Prior gap | Plan | Verdict | Evidence |
+|-----------|------|---------|----------|
+| `GET /%00` returns 500 | 05-09 | CLOSED | `frontend.py:31-32` returns the index when the path contains `"\x00"`. `test_frontend.py` has `test_nul_byte_path_serves_index` (`/%00`, `/foo%00.js`) and `test_nul_byte_api_path_keeps_json_404`. `pytest tests/api/test_frontend.py` run this session: 14 passed. In the runtime image (Python 3.12.16 Linux) with the current `backend/app` mounted, a NUL path returned 200. |
+| Watchlist rejection leaves no banner (WR-02 old) | 05-10 | CLOSED | `page.tsx:39` `setLoadError(p.status === "rejected" \|\| w.status === "rejected")`; test "a rejected watchlist request shows the load banner and Retry reloads it". |
+| Failed reset shows load banner, Retry does not retry reset (WR-03 old) | 05-10 | CLOSED | `page.tsx:30,87,94,110-114`: separate `resetFailed` state, `<LoadBanner message={RESET_ERROR} onRetry={reset} />`; `LoadBanner.tsx` takes an optional `message`. Tests "failed reset shows the reset message" and "Retry ... repeats the reset" pass. |
+
+Not closed: the same defect class (unguarded `Path.resolve()`) still crashes on a different input, see Gaps.
 
 ## Goal Achievement
 
-The code delivers the goal on the happy path. The backend serves the static export, the SPA reads the SSE stream and REST endpoints, and every panel the roadmap lists exists, is imported by `page.tsx` and receives live data. One reproduced backend defect (NUL path gives 500) contradicts the literal wording of SC1, so the verdict is `gaps_found`. Browser-only checks remain and are listed below; they would make the status `human_needed` once the gap is closed.
+The goal is achieved on the happy path: the backend serves the static export, the SPA reads the SSE stream and REST endpoints, and every panel the roadmap lists exists, is imported by `page.tsx` and receives live data. One reproduced defect on the production runtime contradicts the literal wording of SC1/UI-01 ("any unknown non-`/api` path returns `index.html`"), so the verdict stays `gaps_found`. Browser-only checks are listed in `human_verification`.
 
 ### Observable Truths (roadmap Success Criteria)
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | FastAPI serves the static export at `/`; unknown non-`/api` path returns the same page; dark header with live total, cash, connection dot green/yellow/red and recovery | PARTIAL (gap) | Live `TestClient` against `frontend/out` and a real uvicorn on :8011: `/`, `/some/deep/path`, `/positions/x` return 200 `text/html` with the same 11385-byte index; `/api/nope` returns JSON 404; `/api/health` 200. `Header.tsx` renders Total (`liveTotal` of cash, positions and SSE prices), Cash and a `h-3 w-3` dot (`bg-up`, `bg-accent`, `bg-down`). `nextStatus` and the reopen/5 s timers are exercised in `status.test.ts` with a fake EventSource. Defect: `GET /%00` returns 500 (see gaps). Dot recovery in a real EventSource is a human item. |
-| 2 | Ten tickers with price and daily change %; flash green/red fading in about 500 ms; sparklines fill progressively, max 120; "market closed" only when `market_closed` is true | VERIFIED for logic, fade timing is human | `usePrices.ts` appends per tick via `appendPoint`, capped by `MAX_POINTS = 120`; `Watchlist.tsx` `useFlash` uses `flashClass` on raw numbers (hold 100 ms, 500 ms reduced motion); `globals.css` has `.flash-fade { transition: background-color 500ms }` and flash classes with `transition: none`; `Header.tsx:35` renders the label only when `marketClosed === true`, fed by `data.market_closed`. SSE probe returned the batched payload. 75 vitest tests pass including watchlist, flash, prices, status, header. The CSS fade itself is `PRESENT_BEHAVIOR_UNVERIFIED` (human item 1). |
-| 3 | Clicking a ticker shows a larger price-over-time chart in the main chart area | VERIFIED (click-through is human) | `Watchlist` row `onClick`/Enter/Space calls `setSelected`; `page.tsx` passes `history[selected]` to `MainChart`, a Recharts `LineChart` fed by `toSeriesPoints`; `selection.test.ts`, `chart.test.ts` pass. Series is `{i, v}` (untimestamped, X axis hidden): acceptable reading of "price over time". |
-| 4 | Buy with no confirmation: cash falls, position row, heatmap rectangle by weight and P&L %, P&L chart with snapshots; Sell reverses | VERIFIED at code and REST level, UI run is human | `TradeBar` calls `onTrade` -> `api.trade` -> `POST /api/portfolio/trade`, no `confirm`/dialog; `page.tsx` `refresh()` re-fetches watchlist, portfolio and history after each trade. Live probe: buy of 2 AAPL filled at 189.95 and `/api/portfolio` returned the shape the UI consumes. `PositionsTable` shows ticker, qty, avg cost, price, P&L, % (via `positionView`, `pct = (price/avg - 1) * 100`); `Heatmap` is a Recharts `Treemap` sized by `market_value` with `pnlFill`; `PnlChart` plots `/api/portfolio/history` with a $10,000 `ReferenceLine`, re-polled every 30 s. Heatmap geometry and the UI-driven flow are human items. |
-| 5 | Reset returns the screen to $10,000, no positions, default watchlist; frontend tests for flash trigger and portfolio calculations pass | VERIFIED (failure path has a gap) | `Header` Reset -> `api.reset()` -> `POST /api/portfolio/reset`, then `refresh()`, select AAPL, remount `TradeBar`. Live probe: reset returned `cash_balance: 10000.0`. Vitest: 14 files, 75 tests pass (re-run this session) including `flash.test.tsx`, `watchlist.test.tsx`, `portfolio.test.ts`, `heatmap.test.ts`. Reset failure shows the wrong banner (WR-03, see gaps). |
+| 1 | FastAPI serves the static export at `/`; unknown non-`/api` path returns the same page; dark header with live total, cash, connection dot | PARTIAL (gap) | Container probe: `/`, `/x/y`, NUL path return 200; `/api/zz` 404 JSON. `Header.tsx` renders Total, Cash and the status dot. Over-long path segment: 500 on Linux (see Gaps). Dot recovery in a real EventSource is human. |
+| 2 | Ten tickers with price and daily change %; flash fading about 500 ms; sparklines capped at 120; "market closed" only when `market_closed` | VERIFIED for logic; fade timing is human | Unchanged since the prior verification: `usePrices.ts` `MAX_POINTS = 120`, `useFlash`/`flashClass`, CSS `.flash-fade`, `marketClosed === true` label. Re-run: 81 vitest tests pass. |
+| 3 | Clicking a ticker shows a larger price-over-time chart | VERIFIED (click-through is human) | `Watchlist` `onSelect` -> `page.tsx` `MainChart ticker={selected} data={history[selected]}` (page.tsx:127). |
+| 4 | Buy with no confirmation: cash falls, position row, heatmap by weight and P&L %, P&L chart; Sell reverses | VERIFIED at code and REST level; UI run is human | `trade()` -> `api.trade` -> `refresh()` (page.tsx:55-63); `PositionsTable`, `Heatmap` (Recharts Treemap), `PnlChart` wired at page.tsx:129-133. |
+| 5 | Reset returns to $10,000, no positions, default watchlist; frontend tests for flash and portfolio calculations pass | VERIFIED | `reset()` -> `api.reset()` -> `refresh()`, select AAPL, remount `TradeBar` (page.tsx:84-98); failure path now has its own banner and retry. Vitest: 15 files, 81 tests pass; `tsc --noEmit` exit 0; `eslint .` exit 0 (all re-run this session). |
 
 **Score:** 4/5 roadmap criteria verified, SC1 partial. 3 truths are present and wired but behavior-unverified (flash fade, dot recovery, treemap geometry).
 
 ### Required Artifacts
 
-`verify.artifacts` on all eight plans: 40 of 41 pass. The single miss is `frontend/components/Header.tsx` in plan 05-05 (`Missing pattern: market_closed`). This is a naming mismatch, not a stub: Header takes the camelCase prop `marketClosed`, and `usePrices.ts` maps `data.market_closed` to it. Info only.
-
 | Artifact | Status | Details |
 |----------|--------|---------|
-| `backend/app/frontend.py`, `config.py`, `main.py` (`mount_frontend`, `static_dir`) | VERIFIED, one defect | 11 tests in `test_frontend.py` pass; NUL-path defect noted |
-| `frontend/app/page.tsx` | VERIFIED | Imports and renders all eight components, wired to `usePrices` and `api` |
-| `frontend/components/{Header,Watchlist,Sparkline,Heatmap,PnlChart,MainChart,PositionsTable,TradeBar,Panel,LoadBanner}.tsx` | VERIFIED | Substantive, no stubs, no TBD/FIXME/XXX/TODO/HACK markers in any file modified by the phase |
-| `frontend/lib/*` | VERIFIED | Pure helpers with tests |
-| `frontend/next.config.ts` | VERIFIED | `output: "export"` in production, `/api` rewrite and `compress: false` |
-| `frontend/out/` (gitignored build) | VERIFIED | `index.html` contains the app shell; built HTML contains the Panel `px-4 ... font-semibold` classes. `Panel.tsx` mtime is about 100 s newer than `index.html`, but the built classes match source, and `out/` is rebuilt by the Containerfile. |
+| `backend/app/frontend.py` | VERIFIED, one defect | substantive, wired from `main.py` `mount_frontend`; over-long-segment 500 remains |
+| `backend/tests/api/test_frontend.py` | VERIFIED | 14 tests pass; no over-long-path case |
+| `frontend/app/page.tsx` | VERIFIED | all components imported and used; reset/load error states wired |
+| `frontend/components/LoadBanner.tsx` | VERIFIED | `message` prop with default; used twice in `page.tsx` |
+| `frontend/__tests__/dashboard-errors.test.tsx` | VERIFIED | 6 tests, in the 81 passing |
+| Remaining phase artifacts (Header, Watchlist, Sparkline, Heatmap, PnlChart, MainChart, PositionsTable, TradeBar, Panel, lib/*, next.config.ts, globals.css) | VERIFIED | unchanged and verified in the prior pass; suite still green |
 
 ### Key Link Verification
 
-`verify.key-links` reports 0 to 1 of 2 to 4 links wired on every plan. These are false negatives: the tool does not resolve the `@/` alias or relative imports (for example `page.tsx` -> `@/lib/portfolio`). Manual grep confirms every listed import exists and the imported symbol is used.
-
 | From | To | Status |
 |------|----|--------|
-| `page.tsx` -> `usePrices`, `api`, `liveTotal`, `positionView`, `nextSelection`, eight components | WIRED | imports at lines 4-17, used in render and handlers |
-| `Heatmap` -> `toHeatCells` -> `weights`/`pnlFill` | WIRED | `heatmap.ts:1` |
-| `PnlChart` -> `toPnlPoints` | WIRED | `PnlChart.tsx:4` |
-| `PositionsTable` -> `toPositionRows` -> `formatQty`/`money`/`pct` | WIRED | `positions.ts:1` |
-| `MainChart` -> `toSeriesPoints` | WIRED | `MainChart.tsx:4` |
-| `TradeBar` -> `tradeMessage`, `Watchlist` -> `flashClass` | WIRED | |
-| `main.py` -> `mount_frontend(app, static_dir())` | WIRED | `main.py:57` |
-| `frontend.py` -> `http_error_handler` | WIRED | `frontend.py:37` |
-| `next.config.ts` -> backend `/api` | WIRED (dev only) | rewrite present; unobserved at runtime |
+| `page.tsx` -> `api.reset` / `reset()` -> `LoadBanner onRetry={reset}` | WIRED (page.tsx:89, 111) |
+| `page.tsx` `refresh` -> `LoadBanner onRetry={refresh}` | WIRED (page.tsx:113) |
+| `main.py` -> `mount_frontend(app, static_dir())` | WIRED |
+| `frontend.py` handler -> `http_error_handler` for API 404 | WIRED (frontend.py:42) |
+| Other page -> component and lib links | WIRED (unchanged; the `verify.key-links` tool does not resolve the `@/` alias, a known false negative) |
 
 ### Data-Flow Trace (Level 4)
 
-| Artifact | Data Variable | Source | Real Data | Status |
-|----------|---------------|--------|-----------|--------|
-| Watchlist, sparklines | `prices`, `history` | `EventSource /api/stream/prices` (live SSE payload seen) | Yes | FLOWING |
-| Header | `total`, `cash` | `/api/portfolio` + live prices | Yes | FLOWING |
-| Positions, Heatmap | `portfolio.positions` + `prices` | `/api/portfolio` | Yes | FLOWING |
-| P&L chart | `snapshots` | `/api/portfolio/history`, polled 30 s | Yes | FLOWING |
-| Main chart | `history[selected]` | SSE accumulation | Yes | FLOWING |
+Unchanged and FLOWING: Watchlist/sparklines from SSE, Header/Positions/Heatmap from `/api/portfolio` plus live prices, P&L from `/api/portfolio/history` (30 s poll), main chart from SSE accumulation.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Frontend unit tests | `npx vitest run` in `frontend/` | 14 files, 75 passed | PASS |
-| Typecheck | `npx tsc --noEmit` | exit 0 | PASS |
-| Lint | `npx eslint .` | exit 0 | PASS |
-| Backend frontend tests | `pytest tests/api/test_frontend.py` | 11 passed | PASS |
-| Index and fallback | TestClient and uvicorn :8011 with `STATIC_DIR=frontend/out` | `/`, deep path 200 text/html; `/api/nope` 404 JSON | PASS |
-| NUL path | `GET /%00` | 500 `internal_error` | FAIL |
-| Trade, reset, SSE over HTTP | curl against :8011 | buy filled, reset returned 10000, SSE emitted batched prices | PASS |
-| Full backend suite (436 passed per summaries) | not re-run (one flaky test is excluded; full run not needed for this verdict) | n/a | SKIPPED |
+| Backend frontend tests | `uv run --extra dev pytest tests/api/test_frontend.py` | 14 passed | PASS |
+| Frontend tests | `npx vitest run` | 15 files, 81 passed | PASS |
+| Typecheck, lint | `npx tsc --noEmit`, `npx eslint .` | both exit 0 | PASS |
+| Fallback in runtime image (Python 3.12 Linux, current `backend/app`, `frontend/out`) | ASGI calls for `/`, `/x/y`, NUL, `/api/zz` | 200, 200, 200, 404 | PASS |
+| Same harness, `/` + 300 x `a` | ASGI call | `OSError(36, 'File name too long')` raised | FAIL |
+| Full backend suite | not re-run (summary reports 439 passed; not needed for this verdict) | n/a | SKIPPED |
 
 ### Probe Execution
 
-Step 7c: SKIPPED. No probe scripts declared in any plan and none under `scripts/*/tests/`.
+Step 7c: SKIPPED. No probe scripts declared or present.
 
 ### Requirements Coverage
 
-All 13 IDs appear in plan frontmatter and in REQUIREMENTS.md (all marked Complete, Phase 5). No orphaned IDs: UI-13 and UI-14 map to Phase 6.
+All 13 IDs are in plan frontmatter and REQUIREMENTS.md (marked Complete, Phase 5). No orphans; UI-13 and UI-14 map to Phase 6.
 
 | Requirement | Source Plan | Status | Evidence |
 |-------------|-------------|--------|----------|
-| UI-01 | 05-02 | PARTIAL | Serving and fallback verified; `/%00` returns 500 |
-| UI-02 | 05-03, 05-05 | SATISFIED (dot recovery human) | `Header`, `nextStatus` tests |
+| UI-01 | 05-02, 05-09 | PARTIAL | NUL fixed; over-long segment path 500s on Linux |
+| UI-02 | 05-03, 05-05, 05-10 | SATISFIED (dot recovery human) | Header, status tests, load banner on watchlist failure |
 | UI-03 | 05-03, 05-04 | SATISFIED | 120 cap, sparkline per row |
 | UI-04 | 05-03, 05-04 | SATISFIED in logic; fade timing human | `flash.ts`, CSS |
 | UI-05 | 05-07 | SATISFIED | MainChart and selection |
@@ -190,44 +183,30 @@ All 13 IDs appear in plan frontmatter and in REQUIREMENTS.md (all marked Complet
 | UI-07 | 05-06 | SATISFIED | PnlChart with $10,000 baseline |
 | UI-08 | 05-07 | SATISFIED | PositionsTable |
 | UI-09 | 05-03, 05-05 | SATISFIED | TradeBar, no dialog |
-| UI-10 | 05-03, 05-05 | SATISFIED on success; failure messaging gap (WR-03) | `reset()` |
+| UI-10 | 05-03, 05-05, 05-10 | SATISFIED | `reset()` plus reset-specific failure banner and retry |
 | UI-11 | 05-05 | SATISFIED | `marketClosed === true` only |
-| UI-12 | 05-01, 05-08 | SATISFIED in source; layout human | tokens in `globals.css` (`#0d1117`, `#ecad0a`, `#209dd7`, `#753991`), Tailwind, `lg:` grid |
+| UI-12 | 05-01, 05-08 | SATISFIED in source; layout human | theme tokens, Tailwind, `lg:` grid; 05-UI-REVIEW.md lists spec deviations (panel minimum heights, chrome) as non-blocking |
 | TEST-03 | 05-01, 05-03 | SATISFIED | flash, portfolio, heatmap tests pass |
-
-### Plan versus UI-SPEC Deviations (rulings)
-
-| Deviation | Ruling |
-|-----------|--------|
-| Positions empty copy "No positions yet" vs spec "No open positions" | Accepted. Plans 05-06 and 05-07 explicitly specify "No positions yet"; no roadmap criterion depends on the copy. Info. |
-| Positions rows in input order, not market-value descending | Accepted as minor. Spec-only; no success criterion or requirement mentions ordering. Info. |
-| Chart series untimestamped `{i, v}` | Accepted. SC3 asks for "price over time"; tick order is time order and the series is capped at 120. Info. |
-| Trade bar at the bottom of the right column rather than between charts and Positions | Accepted. Plan 08 specifies positions then trade bar, and the code follows the plan. Info. |
-| UI-SPEC minimum panel heights below lg not set (Watchlist has none; charts 128 to 160 px vs 240 to 280 px) | Warning, folded into the 375/768 human layout check. No requirement states heights, but a collapsed Watchlist at 375 px would hurt usability. |
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| `backend/app/frontend.py` | 28 | unguarded `Path.resolve()` on raw path | Blocker for SC1 wording (gap) | `/%00` returns 500 |
-| `frontend/app/page.tsx` | 36, 89-91 | error state conflation (WR-02, WR-03) | Warning (gap) | wrong or missing banner |
-| `frontend/app/page.tsx` | 19-130 | 110-line component (WR-04) | Info | maintainability |
-| `frontend/app/page.tsx` | 45 | empty `.catch(() => {})` (IN-01) | Info | silent stale P&L chart |
-| `frontend/components/PositionsTable.tsx` | 47-52 | mouse-only row select (IN-02) | Info | keyboard users cannot select from positions |
-| Others | n/a | IN-03 to IN-06 | Info | see `05-REVIEW.md` |
+| `backend/app/frontend.py` | 31-33 | resolve() guarded for NUL only | Blocker for UI-01 wording (gap) | OSError on over-long segment, Linux |
+| `frontend/app/page.tsx` | 87, 110-114 | `resetFailed` cleared only by `reset()` (review WR-02): stale banner after a later successful trade/refresh, Retry re-runs a destructive reset; it also hides a concurrent load error | Warning | wrong banner state; not a goal blocker |
+| `frontend/app/page.tsx` | 21-138 | 110-line component (review WR-04) | Info | maintainability |
+| `frontend/components/LoadBanner.tsx` | 9-10 | no `role="alert"` (IN-01) | Info | not announced to screen readers |
+| `backend/app/frontend.py` | 40-41 | missing assets answer 200 HTML (IN-02) | Info | follows the spec wording |
 
-All 10 review findings are still `open` in `05-REVIEW-DISPOSITION.md`; none was triaged. No TBD/FIXME/XXX debt markers exist in phase files.
+No TBD/FIXME/XXX markers in files changed by plans 05-09 and 05-10. Review: 0 critical, 3 warning, 2 info; all dispositions still `open`. Security (05-SECURITY.md) and validation (05-VALIDATION.md) are advisory and were not re-derived.
 
 ### Human Verification Required
 
-See the `human_verification` list in the frontmatter (7 items): serve the build and open `http://localhost:8000`; layout at 375/768/1440 px; row click, Y-axis alignment and sticky header; Tab focus ring; full Buy, Sell and Reset in the browser; dev-server SSE through the rewrite with `compress: false`; forced load failure. Three truths are recorded under `behavior_unverified_items`.
+See `human_verification` in the frontmatter (8 items) and the three `behavior_unverified_items`. They include the two deferred end-of-phase browser checks from plans 05-09 (live `/%00` curl) and 05-10 (Reset with backend stopped).
 
 ### Gaps Summary
 
-1. **WR-01 (reproduced, trivial fix):** `GET /%00` returns 500 instead of the index. Add a NUL guard in `page_for` and a test.
-2. **WR-02 and WR-03 (partial):** a watchlist load failure is silent, and a failed reset shows the portfolio-load banner with a Retry that does not retry the reset.
-
-These are narrow, with one-line to few-line fixes. No stubs or orphaned components were found, and all other success criteria are backed by code, passing tests and live HTTP probes. After the gaps are closed the phase status becomes `human_needed` on the browser-only items. Side effect to note: a uvicorn instance started on port 8011 for the HTTP probe could not be stopped by this run (the process kill was denied); it uses a temp database and can be stopped manually.
+One gap remains. The NUL fix from plan 05-09 is real and tested, but the review finding WR-01 shows (and I reproduced in the Python 3.12 Linux runtime image) that `page_for` still raises on over-long path segments, so "any unknown non-/api path returns index.html" does not hold in production. The fix is a few lines: wrap the resolve/is_file block in `try/except (OSError, ValueError)` returning the index, and add a long-segment test case. Both plan 05-10 gaps are closed. The stale reset banner (review WR-02) is a warning, not a goal blocker. After the over-long path fix the phase status becomes `human_needed` on the browser-only items.
 
 ---
 
