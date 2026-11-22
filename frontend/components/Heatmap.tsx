@@ -1,15 +1,13 @@
 "use client";
 
 import { ResponsiveContainer, Tooltip, Treemap } from "recharts";
-import type { Position } from "@/lib/types";
+import { money } from "@/lib/format";
+import { toHeatCells, type HeatCell } from "@/lib/heatmap";
+import type { PositionView } from "@/lib/portfolio";
 import { Panel } from "./Panel";
 
-/** Green for profit, red for loss; intensity grows with |pnl%| up to 10%. */
-export function pnlFill(pnlPercent: number): string {
-  const strength = Math.min(Math.abs(pnlPercent) / 10, 1);
-  const alpha = 0.25 + 0.65 * strength;
-  return pnlPercent >= 0 ? `rgba(63,185,80,${alpha})` : `rgba(248,81,73,${alpha})`;
-}
+export const LABEL_MIN_WIDTH = 56;
+export const LABEL_MIN_HEIGHT = 32;
 
 interface CellProps {
   x?: number;
@@ -26,8 +24,8 @@ function Cell({ x = 0, y = 0, width = 0, height = 0, name, fill, pnl = 0 }: Cell
   return (
     <g data-testid={`heat-${name}`} data-fill={fill}>
       <rect x={x} y={y} width={width} height={height} fill={fill} stroke="#0d1117" />
-      {width > 50 && height > 30 && (
-        <text x={x + 6} y={y + 18} fill="#e6edf3" fontSize={13} fontWeight={600}>
+      {width > LABEL_MIN_WIDTH && height > LABEL_MIN_HEIGHT && (
+        <text x={x + 6} y={y + 18} fill="#e6edf3" fontSize={12} fontWeight={600}>
           {name} {pnl >= 0 ? "+" : ""}
           {pnl.toFixed(1)}%
         </text>
@@ -36,22 +34,36 @@ function Cell({ x = 0, y = 0, width = 0, height = 0, name, fill, pnl = 0 }: Cell
   );
 }
 
-export function Heatmap({ positions }: { positions: Position[] }) {
-  const data = positions.map((p) => ({
-    name: p.ticker,
-    size: Math.max(p.market_value, 0.01),
-    pnl: p.pnl_percent,
-    fill: pnlFill(p.pnl_percent),
-  }));
+function HeatTooltip({ active, payload }: { active?: boolean; payload?: { payload: HeatCell }[] }) {
+  const cell = payload?.[0]?.payload;
+  if (!active || !cell) return null;
+  return (
+    <div className="border border-line bg-panel px-2 py-1 text-xs">
+      <div className="font-semibold">{cell.name}</div>
+      <div>Value {money(cell.size)}</div>
+      <div>Weight {cell.weight.toFixed(1)}%</div>
+      <div>
+        P&amp;L {cell.pnl >= 0 ? "+" : ""}
+        {cell.pnl.toFixed(1)}%
+      </div>
+    </div>
+  );
+}
+
+export function Heatmap({ positions }: { positions: PositionView[] }) {
+  const cells = toHeatCells(positions);
   return (
     <Panel title="Portfolio heatmap" className="h-full">
-      {data.length === 0 ? (
-        <p className="p-3 text-sm text-muted">No positions yet.</p>
+      {cells.length === 0 ? (
+        <div className="p-3">
+          <p className="text-base font-semibold">No positions yet</p>
+          <p className="text-sm text-muted">Buy a ticker with the trade bar and it appears here.</p>
+        </div>
       ) : (
         <div className="h-full min-h-32 p-1">
           <ResponsiveContainer width="100%" height="100%">
-            <Treemap data={data} dataKey="size" isAnimationActive={false} content={<Cell />}>
-              <Tooltip />
+            <Treemap data={cells} dataKey="size" isAnimationActive={false} content={<Cell />}>
+              <Tooltip content={<HeatTooltip />} />
             </Treemap>
           </ResponsiveContainer>
         </div>
