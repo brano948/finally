@@ -6,27 +6,27 @@ findings:
   - id: WR-01
     severity: warning
     disposition: open
-    title: "NUL byte in a request path crashes the static fallback with a 500"
+    title: "Static fallback still crashes with a 500 on over-long path segments (incomplete NUL fix)"
   - id: WR-02
     severity: warning
     disposition: open
-    title: "A failed watchlist load is silent and looks like an empty watchlist"
+    title: "Reset-failure banner is never cleared by anything except Retry/Reset, and it masks a concurrent load error"
   - id: WR-03
     severity: warning
     disposition: open
-    title: "A failed reset shows the wrong error and Retry does not retry the reset"
+    title: "Backend tests do not cover the over-long-segment crash that the same code path has"
+  - id: IN-01
+    severity: info
+    disposition: open
+    title: "LoadBanner is not announced to assistive technology"
+  - id: IN-02
+    severity: info
+    disposition: open
+    title: "Index fallback also masks missing static assets with a 200 HTML response"
   - id: WR-04
     severity: warning
     disposition: open
     title: "`Home` is a 110-line component that mixes data loading, four mutations and layout"
-  - id: IN-01
-    severity: info
-    disposition: open
-    title: "Empty catch swallows polling errors"
-  - id: IN-02
-    severity: info
-    disposition: open
-    title: "Position rows are mouse-only"
   - id: IN-03
     severity: info
     disposition: open
@@ -45,7 +45,7 @@ findings:
     title: "Missing assets return the index page with status 200"
 open: 10
 total: 10
-recorded: 2026-11-22T17:48:23.173Z
+recorded: 2026-11-22T21:50:52.297Z
 ---
 
 # Phase 05: Code Review Disposition
@@ -55,13 +55,13 @@ recorded: 2026-11-22T17:48:23.173Z
 | WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
 | WR-03 | warning | open | - |
-| WR-04 | warning | open | - |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
-| IN-03 | info | open | - |
-| IN-04 | info | open | - |
-| IN-05 | info | open | - |
-| IN-06 | info | open | - |
+| WR-04 | warning | open | - (not in the current review) |
+| IN-03 | info | open | - (not in the current review) |
+| IN-04 | info | open | - (not in the current review) |
+| IN-05 | info | open | - (not in the current review) |
+| IN-06 | info | open | - (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
