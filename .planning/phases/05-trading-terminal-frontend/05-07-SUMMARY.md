@@ -220,9 +220,9 @@ None.
 
 None. No new network endpoints, auth paths or trust-boundary changes; ticker and number values render as React text children only (T-05-13).
 
-## Self-Check: FAILED
+## Self-Check: PASSED
 
-Reason: one plan acceptance criterion did not run as written. The Task 1 guard mutation ("re-add pnl_percent to Position so the typecheck passes only if readers still compile") was not executed (see Guard mutations). Every other criterion was run and passed. Per the plan rule to report rather than mark PASSED, the final call is left to the orchestrator; the mutation can be re-run with `node` edit plus `npx tsc --noEmit`.
+The orchestrator re-ran the Task 1 guard mutation that the executor could not run. It re-added `pnl_percent: number` to `Position` in `frontend/lib/types.ts`; `npx tsc --noEmit` then exited 2 with TS2741 errors in the test fixtures, and removing the field again restored exit 0. The working tree was left clean.
 
 Checks performed (all passed):
 - Created files exist: `frontend/lib/positions.ts`, `frontend/lib/chart.ts`, `frontend/__tests__/positions.test.ts`, `frontend/__tests__/chart.test.ts` (verified with `[ -f ]`).
