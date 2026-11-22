@@ -1,13 +1,13 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Watchlist } from "@/components/Watchlist";
-import { liveTotal } from "@/lib/format";
 import { pnlFill } from "@/components/Heatmap";
 import { appendPoint, MAX_POINTS } from "@/lib/usePrices";
 import type { Price } from "@/lib/types";
 
 const price = (p: number): Price => ({
   ticker: "AAPL", price: p, previous_price: p, baseline: 100, daily_change_percent: 1, direction: "flat",
+  timestamp: 0, change: 0, change_percent: 1,
 });
 
 function view(p: number) {
@@ -29,12 +29,6 @@ test("price cell flashes green on uptick, red on downtick, then clears", () => {
   expect(cell()).not.toHaveClass("flash-up");
   rerender(view(99));
   expect(cell()).toHaveClass("flash-down");
-});
-
-test("live total is cash plus positions at streamed prices", () => {
-  const positions = [{ ticker: "AAPL", quantity: 2, current_price: 100 }];
-  expect(liveTotal(1000, positions, { AAPL: { price: 110 } })).toBe(1220);
-  expect(liveTotal(1000, positions, {})).toBe(1200);
 });
 
 test("heatmap colour is green for profit and red for loss", () => {

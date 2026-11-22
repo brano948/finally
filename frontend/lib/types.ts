@@ -5,6 +5,9 @@ export interface Price {
   baseline: number;
   daily_change_percent: number;
   direction: "up" | "down" | "flat";
+  timestamp: number;
+  change: number;
+  change_percent: number;
 }
 
 export interface Position {
@@ -15,6 +18,8 @@ export interface Position {
   market_value: number;
   unrealized_pnl: number;
   pnl_percent: number;
+  /** Fraction of average cost, as sent by the backend. */
+  pct_change: number;
 }
 
 export interface Portfolio {
@@ -31,6 +36,20 @@ export interface Snapshot {
 
 export interface WatchItem {
   ticker: string;
+  price: number | null;
+  previous_price: number | null;
+  timestamp: number | null;
+  daily_change_percent: number | null;
+  direction: "up" | "down" | "flat" | null;
+}
+
+export interface TradeResult {
+  id: string;
+  ticker: string;
+  side: "buy" | "sell";
+  quantity: number;
+  price: number;
+  executed_at: string;
 }
 
 export interface TradeAction {
