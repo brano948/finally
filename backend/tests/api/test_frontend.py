@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
@@ -98,5 +99,20 @@ def test_missing_static_dir_gives_json_404(tmp_path, monkeypatch):
     monkeypatch.setenv("DB_PATH", str(tmp_path / "test.db"))
     with TestClient(create_app()) as c:
         response = c.get("/")
+    assert response.status_code == 404
+    assert response.json()["error"] == "not_found"
+
+
+@pytest.mark.parametrize("path", ["/%00", "/foo%00.js"])
+def test_nul_byte_path_serves_index(tmp_path, monkeypatch, path):
+    with static_client(tmp_path, monkeypatch) as c:
+        response = c.get(path)
+    assert response.status_code == 200
+    assert "FinAlly" in response.text
+
+
+def test_nul_byte_api_path_keeps_json_404(tmp_path, monkeypatch):
+    with static_client(tmp_path, monkeypatch) as c:
+        response = c.get("/api/%00")
     assert response.status_code == 404
     assert response.json()["error"] == "not_found"
