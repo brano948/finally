@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { pct, money, pnlColor } from "@/lib/format";
 import { flashClass, flashHoldMs } from "@/lib/flash";
 import type { Price } from "@/lib/types";
@@ -75,51 +75,96 @@ function Row(props: {
   );
 }
 
+/** Placeholder shown in place of the table when there are no tickers. */
+function WatchlistEmpty({ loading }: { loading: boolean }) {
+  if (loading) {
+    return <p className="p-4 text-sm text-muted">Loading watchlist...</p>;
+  }
+  return (
+    <div className="p-4 text-sm">
+      <p className="font-semibold text-fg">No tickers on the watchlist</p>
+      <p className="text-muted">Type a symbol below and press Add to start watching it.</p>
+    </div>
+  );
+}
+
 export function Watchlist(props: {
   tickers: string[];
   prices: Record<string, Price>;
   history: Record<string, number[]>;
   selected: string;
+  loading?: boolean;
   onSelect: (t: string) => void;
-  onAdd: (t: string) => Promise<void>;
-  onRemove: (t: string) => void;
+  onAdd: (t: string) => Promise<string | void>;
+  onRemove: (t: string) => Promise<string | void>;
 }) {
   const [input, setInput] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function add(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!input.trim()) return;
+    setError(null);
+    setPending(true);
+    try {
+      const result = await props.onAdd(input);
+      if (typeof result === "string") setError(result);
+      else setInput("");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function remove(t: string) {
+    const result = await props.onRemove(t);
+    setError(typeof result === "string" ? result : null);
+  }
+
   return (
-    <Panel title="Watchlist">
-      <table className="w-full text-sm">
-        <tbody>
-          {props.tickers.map((t) => (
-            <Row
-              key={t}
-              ticker={t}
-              price={props.prices[t]}
-              series={props.history[t] ?? []}
-              selected={props.selected === t}
-              onSelect={() => props.onSelect(t)}
-              onRemove={() => props.onRemove(t)}
-            />
-          ))}
-        </tbody>
-      </table>
-      <form
-        className="flex gap-1 p-2"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!input.trim()) return;
-          await props.onAdd(input);
-          setInput("");
-        }}
-      >
-        <input
-          aria-label="add ticker"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Add ticker"
-          className="w-full border border-line bg-bg px-2 py-1 text-sm uppercase focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
-        />
-        <button className="bg-submit px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2">Add</button>
-      </form>
+    <Panel title="Watchlist" className="h-full">
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {props.tickers.length === 0 ? (
+            <WatchlistEmpty loading={props.loading ?? false} />
+          ) : (
+            <table className="w-full text-sm">
+              <tbody>
+                {props.tickers.map((t) => (
+                  <Row
+                    key={t}
+                    ticker={t}
+                    price={props.prices[t]}
+                    series={props.history[t] ?? []}
+                    selected={props.selected === t}
+                    onSelect={() => props.onSelect(t)}
+                    onRemove={() => remove(t)}
+                  />
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+        <form className="flex shrink-0 gap-1 p-2" onSubmit={add}>
+          <input
+            aria-label="add ticker"
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setError(null);
+            }}
+            placeholder="Add ticker"
+            className="w-full border border-line bg-bg px-2 py-1 text-sm uppercase focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
+          />
+          <button
+            disabled={pending || !input.trim()}
+            className="bg-submit px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2 disabled:opacity-50"
+          >
+            Add
+          </button>
+        </form>
+        {error !== null && <p className="shrink-0 px-2 pb-2 text-sm text-down">{error}</p>}
+      </div>
     </Panel>
   );
 }

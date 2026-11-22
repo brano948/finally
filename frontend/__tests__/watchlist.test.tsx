@@ -11,7 +11,7 @@ const price = (p: number, direction: Price["direction"] = "flat"): Price => ({
 function view(p: number, direction: Price["direction"] = "flat") {
   return (
     <Watchlist tickers={["AAPL"]} prices={{ AAPL: price(p, direction) }} history={{}} selected="AAPL"
-      onSelect={() => {}} onAdd={async () => {}} onRemove={() => {}} />
+      onSelect={() => {}} onAdd={async () => {}} onRemove={async () => {}} />
   );
 }
 
@@ -71,7 +71,7 @@ test("Enter and Space select the row from the keyboard", () => {
   const onSelect = vi.fn();
   render(
     <Watchlist tickers={["AAPL"]} prices={{ AAPL: price(100) }} history={{}} selected=""
-      onSelect={onSelect} onAdd={async () => {}} onRemove={() => {}} />,
+      onSelect={onSelect} onAdd={async () => {}} onRemove={async () => {}} />,
   );
   const row = screen.getByTestId("watch-AAPL");
   fireEvent.keyDown(row, { key: "Enter" });
@@ -84,11 +84,68 @@ test("a ticker with no price shows a dash and an empty change cell and stays sel
   const onSelect = vi.fn();
   render(
     <Watchlist tickers={["AAPL"]} prices={{}} history={{}} selected=""
-      onSelect={onSelect} onAdd={async () => {}} onRemove={() => {}} />,
+      onSelect={onSelect} onAdd={async () => {}} onRemove={async () => {}} />,
   );
   const cells = screen.getByTestId("watch-AAPL").querySelectorAll("td");
   expect(cells[1]).toHaveTextContent("--");
   expect(cells[2]).toHaveTextContent(/^$/);
   fireEvent.click(screen.getByTestId("watch-AAPL"));
   expect(onSelect).toHaveBeenCalledWith("AAPL");
+});
+
+type Props = Partial<React.ComponentProps<typeof Watchlist>>;
+
+function renderList(over: Props = {}) {
+  return render(
+    <Watchlist tickers={["AAPL"]} prices={{ AAPL: price(100) }} history={{}} selected="AAPL"
+      loading={false} onSelect={() => {}} onAdd={async () => {}} onRemove={async () => {}} {...over} />,
+  );
+}
+
+const input = () => screen.getByLabelText("add ticker") as HTMLInputElement;
+const addButton = () => screen.getByRole("button", { name: "Add" });
+const submit = () => act(async () => { fireEvent.submit(input().closest("form")!); });
+
+test("an empty watchlist shows its heading and body", () => {
+  renderList({ tickers: [], prices: {} });
+  expect(screen.getByText("No tickers on the watchlist")).toBeInTheDocument();
+  expect(screen.getByText("Type a symbol below and press Add to start watching it.")).toBeInTheDocument();
+});
+
+test("the loading prop shows Loading watchlist instead of the empty state", () => {
+  renderList({ tickers: [], prices: {}, loading: true });
+  expect(screen.getByText("Loading watchlist...")).toBeInTheDocument();
+  expect(screen.queryByText("No tickers on the watchlist")).not.toBeInTheDocument();
+});
+
+test("Add is disabled while the input is blank and while the add request is in flight", async () => {
+  renderList({ onAdd: () => new Promise(() => {}) });
+  expect(addButton()).toBeDisabled();
+  fireEvent.change(input(), { target: { value: "msft" } });
+  expect(addButton()).toBeEnabled();
+  await submit();
+  expect(addButton()).toBeDisabled();
+});
+
+test("a failed add shows the detail, keeps the typed text, and the next keystroke clears the detail", async () => {
+  renderList({ onAdd: async () => "AAPL is already on the watchlist" });
+  fireEvent.change(input(), { target: { value: "aapl" } });
+  await submit();
+  expect(screen.getByText("AAPL is already on the watchlist")).toBeInTheDocument();
+  expect(input().value).toBe("aapl");
+  fireEvent.change(input(), { target: { value: "aaplx" } });
+  expect(screen.queryByText("AAPL is already on the watchlist")).not.toBeInTheDocument();
+});
+
+test("a successful add clears the input", async () => {
+  renderList({ onAdd: async () => undefined });
+  fireEvent.change(input(), { target: { value: "msft" } });
+  await submit();
+  expect(input().value).toBe("");
+});
+
+test("a failed remove shows the detail under the form", async () => {
+  renderList({ onRemove: async () => "not in the watchlist" });
+  await act(async () => { fireEvent.click(screen.getByLabelText("remove AAPL")); });
+  expect(screen.getByText("not in the watchlist")).toBeInTheDocument();
 });
