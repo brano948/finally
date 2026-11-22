@@ -24,7 +24,12 @@ def mount_frontend(app: FastAPI, root: Path) -> None:
         return
 
     def page_for(path: str) -> Path:
-        """The static file the path names when it lies inside root, else the index."""
+        """The static file the path names when it lies inside root, else the index.
+
+        A path with a NUL character never names a file and would crash resolve().
+        """
+        if "\x00" in path:
+            return index
         candidate = (root / path.lstrip("/")).resolve()
         if candidate.is_relative_to(root) and candidate.is_file():
             return candidate
