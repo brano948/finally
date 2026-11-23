@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Trading Terminal Frontend
 status: verifying
-stopped_at: Completed 06-05-PLAN.md
-last_updated: "2026-11-23T08:49:26.653Z"
+stopped_at: Completed 06-06-PLAN.md
+last_updated: "2026-11-23T09:01:06.465Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 05 execution started
-state_head: 4529e521a5bcf207b1712b4535a9b4780e56ba8c
+state_head: fca55c0a85bc682181cebe58265f4007b0193bfe
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 28
-  completed_plans: 27
+  completed_plans: 28
   percent: 57
 ---
 
@@ -83,6 +83,7 @@ Progress: [██████░░░░] 57%
 | Phase 05 P09 | 8 min | 3 tasks | 2 files |
 | Phase 05 P10 | 6 min | 3 tasks | 3 files |
 | Phase 06 P05 | 8 min | 2 tasks | 2 files |
+| Phase 06 P06 | 20 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -136,6 +137,7 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-10: a failed reset has its own resetFailed state and banner with Retry calling reset; supersedes UI-SPEC row 300 (trade-message region). Reset banner hides an already-set load error while shown
 - [Phase 06]: ChatPanel props are resetKey and onReply; history loads through one shared fetch used by mount, resetKey change and Retry
 - [Phase 06]: User message is shown only after a successful reply; a failed send keeps the typed text and leaves the log unchanged
+- [Phase 06]: 06-06: chat mounted as sibling of Phase 5 main in a flex wrapper (column below xl, row at xl); main keeps lg:grid-cols class verbatim
 
 ### Pending Todos
 
@@ -175,6 +177,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-23T08:49:25.392Z
-Stopped at: Completed 06-05-PLAN.md
+Last session: 2026-11-23T09:01:05.581Z
+Stopped at: Completed 06-06-PLAN.md
 Resume file: None

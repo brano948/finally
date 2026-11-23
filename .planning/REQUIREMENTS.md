@@ -93,8 +93,8 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [x] **UI-10**: A single Reset action calls `POST /api/portfolio/reset` and refreshes the panels to the default state
 - [x] **UI-11**: A "market closed" label appears only while `market_closed` is true
 - [x] **UI-12**: The page uses a dark terminal theme: backgrounds near `#0d1117` or `#1a1a2e`, muted gray borders, accent `#ecad0a`, blue `#209dd7`, purple `#753991` on submit buttons; styled with Tailwind; optimized for wide screens and usable on tablet
-- [ ] **UI-13**: The AI chat panel is a docked, collapsible sidebar with a message input, scrolling history loaded from `GET /api/chat` on page load, a loading indicator while waiting, and inline confirmations for executed and failed trades and watchlist changes
-- [ ] **UI-14**: When the chat token is missing, the chat panel shows a clear error that names the missing token; the rest of the app keeps working
+- [x] **UI-13**: The AI chat panel is a docked, collapsible sidebar with a message input, scrolling history loaded from `GET /api/chat` on page load, a loading indicator while waiting, and inline confirmations for executed and failed trades and watchlist changes
+- [x] **UI-14**: When the chat token is missing, the chat panel shows a clear error that names the missing token; the rest of the app keeps working
 
 ### Chat
 
@@ -216,8 +216,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-10 | Phase 5 | Complete |
 | UI-11 | Phase 5 | Complete |
 | UI-12 | Phase 5 | Complete |
-| UI-13 | Phase 6 | Pending |
-| UI-14 | Phase 6 | Pending |
+| UI-13 | Phase 6 | Complete |
+| UI-14 | Phase 6 | Complete |
 | CHAT-01 | Phase 6 | Complete |
 | CHAT-02 | Phase 6 | Complete |
 | CHAT-03 | Phase 6 | Complete |
