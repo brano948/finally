@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({
   portfolio: vi.fn(),
   history: vi.fn(),
   reset: vi.fn(),
+  chatHistory: vi.fn(),
 }));
 
 vi.mock("@/lib/usePrices", () => ({
@@ -31,6 +32,7 @@ beforeEach(() => {
   api.portfolio.mockReset().mockResolvedValue(EMPTY_PORTFOLIO);
   api.history.mockReset().mockResolvedValue([]);
   api.reset.mockReset().mockResolvedValue({});
+  api.chatHistory.mockReset().mockResolvedValue([]);
 });
 
 async function renderLoaded() {
