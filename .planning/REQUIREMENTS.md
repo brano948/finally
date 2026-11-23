@@ -117,11 +117,11 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 
 ### Deployment
 
-- [ ] **DEPLOY-01**: A multi-stage `Containerfile`: Node 22 builds the Next.js static export; Python 3.12 slim installs from `uv.lock` and runs uvicorn with exactly one worker on port 8000
+- [x] **DEPLOY-01**: A multi-stage `Containerfile`: Node 22 builds the Next.js static export; Python 3.12 slim installs from `uv.lock` and runs uvicorn with exactly one worker on port 8000
 - [ ] **DEPLOY-02**: The SQLite database persists in the named volume `finally-data` mounted at `/app/db`; data survives container stop and restart
-- [ ] **DEPLOY-03**: `scripts/start_mac.sh` and `scripts/start_windows.ps1` build the image when it is absent or when `--build` / `-Build` is passed, run the container with the volume, port 8000 and `--env-file .env`, print the URL, and open a browser only with `--open` / `-Open`
+- [x] **DEPLOY-03**: `scripts/start_mac.sh` and `scripts/start_windows.ps1` build the image when it is absent or when `--build` / `-Build` is passed, run the container with the volume, port 8000 and `--env-file .env`, print the URL, and open a browser only with `--open` / `-Open`
 - [ ] **DEPLOY-04**: `scripts/stop_mac.sh` and `scripts/stop_windows.ps1` stop and remove the container, keep the volume, and succeed when no container is running
-- [ ] **DEPLOY-05**: Node 22 and Python 3.12 are pinned; `uv.lock` and `package-lock.json` are committed
+- [x] **DEPLOY-05**: Node 22 and Python 3.12 are pinned; `uv.lock` and `package-lock.json` are committed
 - [ ] **DEPLOY-06**: On Windows, `http://localhost:8000` reaches the running container; if the Podman WSL port forward cannot be made to work, the README documents a verified workaround
 - [ ] **DEPLOY-07**: The README documents the one-command run, the Windows note, and local development (Next.js rewrite proxying `/api` to `localhost:8000`), kept concise
 
@@ -131,11 +131,11 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [x] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
 - [x] **TEST-03**: Frontend tests cover the price-flash trigger on a price change and the portfolio calculations (heatmap percentages and totals)
 - [x] **TEST-04**: Backend tests cover LLM reply parsing for valid schema shapes and malformed responses, and trade validation within the chat flow
-- [ ] **TEST-05**: Playwright E2E, run from the host against the container started by `test/compose.test.yml` with `LLM_MOCK=true`, checks fresh start: ten default tickers stream and cash shows $10,000
-- [ ] **TEST-06**: E2E checks that adding and removing a watchlist ticker works, and that a buy and a sell update cash, positions, heatmap and P&L chart
-- [ ] **TEST-07**: E2E checks that removing a watchlist ticker that holds a position keeps its price streaming, and that reset restores $10,000, empty positions and the default watchlist
-- [ ] **TEST-08**: E2E checks mocked chat: a message gets a response and the trade execution appears inline
-- [ ] **TEST-09**: E2E checks SSE reconnection after a dropped connection, and the missing-token case (chat error shown, rest of app works) run with `LLM_MOCK=false` and no `ANTHROPIC_*` variables
+- [x] **TEST-05**: Playwright E2E, run from the host against the container started by `test/compose.test.yml` with `LLM_MOCK=true`, checks fresh start: ten default tickers stream and cash shows $10,000
+- [x] **TEST-06**: E2E checks that adding and removing a watchlist ticker works, and that a buy and a sell update cash, positions, heatmap and P&L chart
+- [x] **TEST-07**: E2E checks that removing a watchlist ticker that holds a position keeps its price streaming, and that reset restores $10,000, empty positions and the default watchlist
+- [x] **TEST-08**: E2E checks mocked chat: a message gets a response and the trade execution appears inline
+- [x] **TEST-09**: E2E checks SSE reconnection after a dropped connection, and the missing-token case (chat error shown, rest of app works) run with `LLM_MOCK=false` and no `ANTHROPIC_*` variables
 
 ## v2 Requirements
 
@@ -231,22 +231,22 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LLM-03 | Phase 6 | Complete |
 | LLM-04 | Phase 6 | Complete |
 | LLM-05 | Phase 6 | Complete |
-| DEPLOY-01 | Phase 7 | Pending |
+| DEPLOY-01 | Phase 7 | Complete |
 | DEPLOY-02 | Phase 7 | Pending |
-| DEPLOY-03 | Phase 7 | Pending |
+| DEPLOY-03 | Phase 7 | Complete |
 | DEPLOY-04 | Phase 7 | Pending |
-| DEPLOY-05 | Phase 7 | Pending |
+| DEPLOY-05 | Phase 7 | Complete |
 | DEPLOY-06 | Phase 7 | Pending |
 | DEPLOY-07 | Phase 7 | Pending |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 2 | Complete |
 | TEST-03 | Phase 5 | Complete |
 | TEST-04 | Phase 6 | Complete |
-| TEST-05 | Phase 7 | Pending |
-| TEST-06 | Phase 7 | Pending |
-| TEST-07 | Phase 7 | Pending |
-| TEST-08 | Phase 7 | Pending |
-| TEST-09 | Phase 7 | Pending |
+| TEST-05 | Phase 7 | Complete |
+| TEST-06 | Phase 7 | Complete |
+| TEST-07 | Phase 7 | Complete |
+| TEST-08 | Phase 7 | Complete |
+| TEST-09 | Phase 7 | Complete |
 
 **Coverage:**
 - v1 requirements: 82 total

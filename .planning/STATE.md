@@ -1,18 +1,18 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 05
-current_phase_name: Trading Terminal Frontend
-status: verifying
-stopped_at: Completed 06-06-PLAN.md
-last_updated: "2026-11-23T09:01:06.465Z"
-last_activity: 2026-11-22
-last_activity_desc: Phase 05 execution started
-state_head: fca55c0a85bc682181cebe58265f4007b0193bfe
+current_phase: 07
+current_phase_name: Container, Scripts and E2E
+status: executing
+stopped_at: Completed 07-03-PLAN.md
+last_updated: "2026-11-23T20:38:27.207Z"
+last_activity: 2026-11-23
+last_activity_desc: Phase 07 execution started
+state_head: b9d4e8b280376300f00251cba577aa31f9269cd1
 progress:
   total_phases: 7
   completed_phases: 4
-  total_plans: 28
-  completed_plans: 28
+  total_plans: 33
+  completed_plans: 31
   percent: 57
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-18)
 
 **Core value:** A user opens `http://localhost:8000` and immediately sees live-streaming prices, a $10k portfolio they can trade instantly, and an AI assistant that can execute trades through natural language, all from one container with no login.
-**Current focus:** Phase 05 — Trading Terminal Frontend
+**Current focus:** Phase 07 — Container, Scripts and E2E
 
 ## Current Position
 
-Phase: 05 (Trading Terminal Frontend) — EXECUTING
-Plan: 10 of 10
-Status: Phase complete — ready for verification
-Last activity: 2026-11-22 — Phase 05 execution started
+Phase: 07 (Container, Scripts and E2E) — EXECUTING
+Plan: 4 of 5
+Status: Ready to execute
+Last activity: 2026-11-23 — Phase 07 execution started
 
 Progress: [██████░░░░] 57%
 
@@ -84,6 +84,9 @@ Progress: [██████░░░░] 57%
 | Phase 05 P10 | 6 min | 3 tasks | 3 files |
 | Phase 06 P05 | 8 min | 2 tasks | 2 files |
 | Phase 06 P06 | 20 min | 2 tasks | 5 files |
+| Phase 07 P01 | not measured | 3 tasks | 13 files |
+| Phase 07 P02 | not measured | 4 tasks | 6 files |
+| Phase 07 P03 | not measured | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -138,6 +141,10 @@ Recent decisions affecting current work:
 - [Phase 06]: ChatPanel props are resetKey and onReply; history loads through one shared fetch used by mount, resetKey change and Retry
 - [Phase 06]: User message is shown only after a successful reply; a failed send keeps the typed text and leaves the log unchanged
 - [Phase 06]: 06-06: chat mounted as sibling of Phase 5 main in a flex wrapper (column below xl, row at xl); main keeps lg:grid-cols class verbatim
+- [Phase 07]: 07-01: uv image pinned to 0.13.9 and CMD gains --timeout-graceful-shutdown 3 — Plan 07-04 requires podman stop under 8 s; the stale image took 11 s
+- [Phase 07]: 07-01: start_windows.ps1 drops ErrorActionPreference Stop and tests $LASTEXITCODE after each native call — Windows PowerShell 5.1 turns redirected native stderr into a terminating error (07-RESEARCH, verified exit 1)
+- [Phase 07]: 07-02: E2E containers start through plain podman in test/e2e-containers.mjs and test/compose.test.yml is deleted; Playwright 1.65.1 approved — Departs from the compose wording of TEST-05 and ROADMAP criterion 3; the user accepted it
+- [Phase 07]: 07-03: the SSE reconnect test watches the transient disconnected title with page.waitForFunction polling raf — usePrices flips to disconnected at 5 s and back to reconnecting about 110 ms later, so toHaveAttribute missed it in 8 of 8 baseline runs
 
 ### Pending Todos
 
@@ -177,6 +184,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-23T09:01:05.581Z
-Stopped at: Completed 06-06-PLAN.md
+Last session: 2026-11-23T20:38:25.985Z
+Stopped at: Completed 07-03-PLAN.md
 Resume file: None
