@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { Actions, ChatMessage } from "@/lib/types";
 
@@ -43,11 +43,30 @@ export function ChatPanel({ resetKey, onReply }: { resetKey: number; onReply: ()
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [historyError, setHistoryError] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    api.chatHistory().then(setMessages);
+  const fetchHistory = useCallback(() => {
+    api
+      .chatHistory()
+      .then((stored) => {
+        setMessages(stored);
+        setHistoryError(false);
+        setError("");
+      })
+      .catch(() => setHistoryError(true))
+      .finally(() => setLoading(false));
   }, []);
+
+  function retryHistory() {
+    setHistoryError(false);
+    setLoading(true);
+    fetchHistory();
+  }
+
+  useEffect(fetchHistory, [resetKey, fetchHistory]);
   useEffect(() => {
     bottom.current?.scrollIntoView?.({ block: "end" });
   }, [messages, pending]);
@@ -73,72 +92,114 @@ export function ChatPanel({ resetKey, onReply }: { resetKey: number; onReply: ()
     }
   }
 
+  const empty = !loading && !historyError && messages.length === 0;
+
   return (
     <aside
       data-testid="chat-panel"
       className="flex h-full min-h-0 flex-col border border-line bg-panel"
     >
-      <h2 className="border-b border-line px-4 py-1 text-xs uppercase tracking-wider text-muted">
-        AI assistant
-      </h2>
-      <div
-        role="log"
-        aria-label="chat history"
-        tabIndex={0}
-        data-testid="chat-log"
-        className="min-h-0 flex-1 space-y-2 overflow-auto p-4 text-sm"
-      >
-        {messages.map((m, i) => (
-          <div key={m.id ?? i} data-testid={`chat-${m.role}`}>
-            <div className="text-xs uppercase text-muted">
-              {m.role === "user" ? "You" : "FinAlly"}
+      <div className="flex items-center justify-between border-b border-line px-4 py-1">
+        <h2 className="text-xs uppercase tracking-wider text-muted">AI assistant</h2>
+        <button
+          type="button"
+          aria-label={collapsed ? "Expand chat" : "Collapse chat"}
+          aria-expanded={!collapsed}
+          aria-controls="chat-body"
+          onClick={() => setCollapsed((c) => !c)}
+          className="text-xs uppercase tracking-wider text-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          {collapsed ? "Expand" : "Collapse"}
+        </button>
+      </div>
+      <div id="chat-body" hidden={collapsed} className="flex min-h-0 flex-1 flex-col">
+        <div
+          role="log"
+          aria-label="chat history"
+          tabIndex={0}
+          data-testid="chat-log"
+          className="min-h-0 flex-1 space-y-2 overflow-auto p-4 text-sm focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          {loading && (
+            <div role="status" data-testid="chat-loading-history" className="text-xs text-muted">
+              Loading chat...
             </div>
-            <div
-              className={`whitespace-pre-wrap break-words text-fg ${
-                m.role === "user" ? "border border-line bg-bg px-2 py-1" : ""
-              }`}
-            >
-              {m.content}
+          )}
+          {historyError && (
+            <div role="alert" data-testid="chat-error-history" className="flex items-center gap-2 text-down">
+              <span>Could not load earlier messages.</span>
+              <button
+                type="button"
+                onClick={retryHistory}
+                className="h-8 border border-line px-2 text-sm text-fg hover:text-down focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                Retry
+              </button>
             </div>
-            {m.role === "assistant" && <ActionLines actions={m.actions} />}
-          </div>
-        ))}
-        {pending && (
-          <div role="status" data-testid="chat-loading" className="text-xs text-muted">
-            Thinking...
+          )}
+          {empty && (
+            <div className="flex flex-col items-center gap-2 p-4 text-center">
+              <h3 className="text-base font-semibold text-fg">No messages yet</h3>
+              <p className="text-muted">
+                Ask about your positions, risk or P&amp;L, or ask FinAlly to trade or change the watchlist.
+              </p>
+            </div>
+          )}
+          {messages.map((m, i) => (
+            <div key={m.id ?? i} data-testid={`chat-${m.role}`}>
+              <div className="text-xs uppercase text-muted">
+                {m.role === "user" ? "You" : "FinAlly"}
+              </div>
+              <div
+                className={`whitespace-pre-wrap break-words text-fg ${
+                  m.role === "user" ? "border border-line bg-bg px-2 py-1" : ""
+                }`}
+              >
+                {m.content}
+              </div>
+              {m.role === "assistant" && <ActionLines actions={m.actions} />}
+            </div>
+          ))}
+          {pending && (
+            <div role="status" data-testid="chat-loading" className="text-xs text-muted">
+              Thinking...
+            </div>
+          )}
+          <div ref={bottom} />
+        </div>
+        {error && (
+          <div role="alert" data-testid="chat-error" className="break-words px-4 text-sm text-down">
+            {error}
           </div>
         )}
-        <div ref={bottom} />
-      </div>
-      {error && (
-        <div role="alert" data-testid="chat-error" className="break-words px-4 text-sm text-down">
-          {error}
-        </div>
-      )}
-      <form
-        className="flex gap-2 border-t border-line p-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send();
-        }}
-      >
-        <input
-          aria-label="chat message"
-          value={input}
-          maxLength={2000}
-          readOnly={pending}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask FinAlly..."
-          className="h-8 w-full border border-line bg-bg px-2 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={pending || !input.trim()}
-          className="h-8 bg-submit px-4 text-sm text-fg disabled:opacity-50"
+        <form
+          className="flex gap-2 border-t border-line p-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
         >
-          Send
-        </button>
-      </form>
+          <input
+            aria-label="chat message"
+            value={input}
+            maxLength={2000}
+            readOnly={pending}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setError("");
+            }}
+            placeholder="Ask FinAlly..."
+            className="h-8 w-full border border-line bg-bg px-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={pending || !input.trim()}
+            className="h-8 min-h-11 bg-submit px-4 text-sm text-fg disabled:opacity-50 lg:min-h-8"
+          >
+            Send
+          </button>
+        </form>
+      </div>
     </aside>
   );
 }
