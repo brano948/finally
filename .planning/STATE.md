@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 07
 current_phase_name: Container, Scripts and E2E
-status: executing
-stopped_at: Completed 07-04-PLAN.md
-last_updated: "2026-11-23T21:37:57.007Z"
+status: verifying
+stopped_at: Phase 7 plan 05 complete
+last_updated: "2026-11-23T21:42:46.855Z"
 last_activity: 2026-11-23
 last_activity_desc: Phase 07 execution started
-state_head: fb1c46b7649dbcdf9bfc129dc15bdc1526a05f51
+state_head: 24c9936103e89f5d1915140327b80b4f58bcdd95
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 33
-  completed_plans: 32
+  completed_plans: 33
   percent: 57
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 
 Phase: 07 (Container, Scripts and E2E) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-23 — Phase 07 execution started
 
 Progress: [██████░░░░] 57%
@@ -88,6 +88,7 @@ Progress: [██████░░░░] 57%
 | Phase 07 P02 | not measured | 4 tasks | 6 files |
 | Phase 07 P03 | not measured | 3 tasks | 2 files |
 | Phase 07 P04 | not measured | 4 tasks | 0 files |
+| Phase 07 P05 | not measured | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -147,6 +148,7 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-02: E2E containers start through plain podman in test/e2e-containers.mjs and test/compose.test.yml is deleted; Playwright 1.65.1 approved — Departs from the compose wording of TEST-05 and ROADMAP criterion 3; the user accepted it
 - [Phase 07]: 07-03: the SSE reconnect test watches the transient disconnected title with page.waitForFunction polling raf — usePrices flips to disconnected at 5 s and back to reconnecting about 110 ms later, so toHaveAttribute missed it in 8 of 8 baseline runs
 - [Phase 07]: 07-04: data persistence and localhost proof run on finally-data; DEPLOY-06 met after user removed portproxy rule — Steps A-G passed; 127.0.0.1:18000 loopback workaround verified as fallback
+- [Phase 07]: README documents the one-command run, Windows loopback workaround, local dev rewrite and E2E runner in 80 lines — DEPLOY-07; plan 07-05
 
 ### Pending Todos
 
@@ -186,6 +188,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-23T21:37:55.580Z
-Stopped at: Completed 07-04-PLAN.md
+Last session: 2026-11-23T21:42:44.974Z
+Stopped at: Phase 7 plan 05 complete
 Resume file: None

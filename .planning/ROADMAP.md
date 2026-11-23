@@ -165,12 +165,12 @@ Plans:
   3. Playwright run from the host against `test/compose.test.yml` with `LLM_MOCK=true` passes: fresh start (ten tickers streaming, $10,000), watchlist add and remove, buy and sell with heatmap and P&L chart updates
   4. The same suite passes for removing a held ticker (price keeps streaming), portfolio reset, mocked chat with the trade shown inline, SSE reconnection after a dropped connection, and the missing-token case (chat error shown, rest of the app works)
   5. The README is concise and covers the one-command run, the Windows note, and local development with the Next.js `/api` rewrite to `localhost:8000`
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 - [x] 07-01-PLAN.md
 - [x] 07-02-PLAN.md
 - [x] 07-03-PLAN.md
 - [x] 07-04-PLAN.md
-- [ ] 07-05-PLAN.md
+- [x] 07-05-PLAN.md
 
 ## Progress
 
@@ -185,4 +185,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 4. Live Price Stream | 2/2 | Complete    | 2026-11-20 |
 | 5. Trading Terminal Frontend | 10/10 | In Progress | - |
 | 6. AI Chat | 6/6 | In Progress | - |
-| 7. Container, Scripts and E2E | 4/5 | In Progress | - |
+| 7. Container, Scripts and E2E | 5/5 | In Progress | - |

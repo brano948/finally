@@ -123,7 +123,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [x] **DEPLOY-04**: `scripts/stop_mac.sh` and `scripts/stop_windows.ps1` stop and remove the container, keep the volume, and succeed when no container is running
 - [x] **DEPLOY-05**: Node 22 and Python 3.12 are pinned; `uv.lock` and `package-lock.json` are committed
 - [x] **DEPLOY-06**: On Windows, `http://localhost:8000` reaches the running container; if the Podman WSL port forward cannot be made to work, the README documents a verified workaround
-- [ ] **DEPLOY-07**: The README documents the one-command run, the Windows note, and local development (Next.js rewrite proxying `/api` to `localhost:8000`), kept concise
+- [x] **DEPLOY-07**: The README documents the one-command run, the Windows note, and local development (Next.js rewrite proxying `/api` to `localhost:8000`), kept concise
 
 ### Testing
 
@@ -237,7 +237,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEPLOY-04 | Phase 7 | Complete |
 | DEPLOY-05 | Phase 7 | Complete |
 | DEPLOY-06 | Phase 7 | Complete |
-| DEPLOY-07 | Phase 7 | Pending |
+| DEPLOY-07 | Phase 7 | Complete |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 2 | Complete |
 | TEST-03 | Phase 5 | Complete |
