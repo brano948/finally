@@ -93,6 +93,6 @@ async def test_latest_snapshot_matches_valuation(db, cache, source):
     await sell(db, cache, source, "AAPL", 5)
 
     latest = db.query_one(
-        "SELECT total_value FROM portfolio_snapshots ORDER BY recorded_at DESC LIMIT 1"
+        "SELECT total_value FROM portfolio_snapshots ORDER BY recorded_at DESC, rowid DESC LIMIT 1"
     )
     assert latest["total_value"] == pytest.approx(get_portfolio(db, cache)["total_value"], abs=0.01)
