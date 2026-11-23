@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="h-full overflow-y-auto lg:overflow-hidden">{children}</body>
+      <body className="h-full overflow-y-auto xl:overflow-hidden">{children}</body>
     </html>
   );
 }

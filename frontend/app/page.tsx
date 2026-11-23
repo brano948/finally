@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ChatPanel } from "@/components/ChatPanel";
 import { Header } from "@/components/Header";
 import { Heatmap } from "@/components/Heatmap";
 import { LoadBanner } from "@/components/LoadBanner";
@@ -29,6 +30,7 @@ export default function Home() {
   const [resetting, setResetting] = useState(false);
   const [resetFailed, setResetFailed] = useState(false);
   const [resetCount, setResetCount] = useState(0);
+  const [resetKey, setResetKey] = useState(0);
 
   /** Each request settles on its own; resolves the fresh ticker list when the watchlist loaded. */
   const refresh = useCallback(async () => {
@@ -90,6 +92,7 @@ export default function Home() {
       await refresh();
       setSelected("AAPL");
       setResetCount((n) => n + 1);
+      setResetKey((n) => n + 1);
     } catch {
       setResetFailed(true);
     } finally {
@@ -112,7 +115,8 @@ export default function Home() {
       ) : (
         loadError && <LoadBanner onRetry={refresh} />
       )}
-      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1 p-1 lg:grid-cols-[minmax(320px,380px)_1fr]">
+      <div className="flex flex-1 flex-col xl:min-h-0 xl:flex-row">
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1 p-1 max-xl:min-h-[720px] lg:grid-cols-[minmax(320px,380px)_1fr] xl:min-w-0">
         <Watchlist
           tickers={tickers}
           prices={prices}
@@ -133,6 +137,10 @@ export default function Home() {
           <TradeBar key={resetCount} selected={selected ?? ""} onTrade={trade} />
         </div>
       </main>
+        <div className="h-[360px] shrink-0 p-1 xl:h-auto xl:w-80 xl:shrink-0">
+          <ChatPanel resetKey={resetKey} onReply={refresh} />
+        </div>
+      </div>
     </div>
   );
 }
