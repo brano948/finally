@@ -1,6 +1,7 @@
 """Static frontend serving and the index fallback (UI-01)."""
 
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -116,3 +117,22 @@ def test_nul_byte_api_path_keeps_json_404(tmp_path, monkeypatch):
         response = c.get("/api/%00")
     assert response.status_code == 404
     assert response.json()["error"] == "not_found"
+
+
+@pytest.mark.parametrize("path", ["/" + "a" * 300, "/" + "/".join(["a" * 200] * 25)])
+def test_overlong_path_serves_index(tmp_path, monkeypatch, path):
+    with static_client(tmp_path, monkeypatch) as c:
+        response = c.get(path)
+    assert response.status_code == 200
+    assert "FinAlly" in response.text
+
+
+def test_os_error_on_lookup_serves_index(tmp_path, monkeypatch):
+    """Linux raises ENAMETOOLONG for a segment over 255 bytes; simulate it on any OS."""
+    with static_client(tmp_path, monkeypatch) as c:
+        monkeypatch.setattr(
+            Path, "resolve", lambda self, *a, **k: (_ for _ in ()).throw(OSError(36, "too long"))
+        )
+        response = c.get("/" + "a" * 300)
+    assert response.status_code == 200
+    assert "FinAlly" in response.text

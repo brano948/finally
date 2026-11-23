@@ -26,13 +26,17 @@ def mount_frontend(app: FastAPI, root: Path) -> None:
     def page_for(path: str) -> Path:
         """The static file the path names when it lies inside root, else the index.
 
-        A path with a NUL character never names a file and would crash resolve().
+        A path with a NUL character never names a file and would crash resolve(); an
+        over-long segment raises OSError (ENAMETOOLONG on Linux). Both fall back to the index.
         """
         if "\x00" in path:
             return index
-        candidate = (root / path.lstrip("/")).resolve()
-        if candidate.is_relative_to(root) and candidate.is_file():
-            return candidate
+        try:
+            candidate = (root / path.lstrip("/")).resolve()
+            if candidate.is_relative_to(root) and candidate.is_file():
+                return candidate
+        except OSError:
+            pass
         return index
 
     async def handler(request, exc: StarletteHTTPException):
