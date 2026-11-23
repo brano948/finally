@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Reset does not take the chat lock, so an in-flight chat turn can write after the reset"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "A non-finite quantity from the model can make `GET /api/chat` fail permanently"
   - id: WR-03
     severity: warning
@@ -43,7 +43,7 @@ findings:
     severity: info
     disposition: open
     title: "The dev-proxy timeout is shorter than the worst-case backend chat time"
-open: 10
+open: 8
 total: 10
 recorded: 2026-11-23T09:10:33.127Z
 ---
@@ -52,8 +52,8 @@ recorded: 2026-11-23T09:10:33.127Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
+| WR-01 | warning | fixed | 831a1dd |
+| WR-02 | warning | fixed | 0c487f8 |
 | WR-03 | warning | open | - |
 | WR-04 | warning | open | - |
 | WR-05 | warning | open | - |

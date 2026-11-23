@@ -5,19 +5,19 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Static fallback still crashes with a 500 on over-long path segments (incomplete NUL fix)"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Reset-failure banner is never cleared by anything except Retry/Reset, and it masks a concurrent load error"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Backend tests do not cover the over-long-segment crash that the same code path has"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "LoadBanner is not announced to assistive technology"
   - id: IN-02
     severity: info
@@ -43,7 +43,7 @@ findings:
     severity: info
     disposition: open
     title: "Missing assets return the index page with status 200"
-open: 10
+open: 6
 total: 10
 recorded: 2026-11-22T21:50:52.297Z
 ---
@@ -52,10 +52,10 @@ recorded: 2026-11-22T21:50:52.297Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
-| IN-01 | info | open | - |
+| WR-01 | warning | fixed | fbf4f53 |
+| WR-02 | warning | fixed | d51f5ca |
+| WR-03 | warning | fixed | fbf4f53 |
+| IN-01 | info | fixed | d51f5ca |
 | IN-02 | info | open | - |
 | WR-04 | warning | open | - (not in the current review) |
 | IN-03 | info | open | - (not in the current review) |
