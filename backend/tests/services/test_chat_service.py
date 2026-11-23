@@ -128,3 +128,20 @@ async def test_handle_waits_for_the_chat_lock(db, cache, started, monkeypatch):
     lock.release()
     await task
     assert chat_count(db) == 2
+
+
+async def test_reset_route_waits_for_the_chat_lock(db, cache, started):
+    from types import SimpleNamespace
+
+    from app.routes.portfolio import post_reset
+
+    lock = asyncio.Lock()
+    state = SimpleNamespace(db=db, source=started, chat_lock=lock)
+    request = SimpleNamespace(app=SimpleNamespace(state=state))
+    await lock.acquire()
+    task = asyncio.create_task(post_reset(request))
+    for _ in range(5):
+        await asyncio.sleep(0)
+    assert not task.done()
+    lock.release()
+    await task

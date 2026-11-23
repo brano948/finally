@@ -40,6 +40,7 @@ async def trade(body: TradeRequest, request: Request) -> dict:
 
 @router.post("/reset")
 async def post_reset(request: Request) -> dict:
-    """Return the account to its starting state through the shared service function."""
+    """Return the account to its starting state; waits for any in-flight chat turn."""
     state = request.app.state
-    return await reset_portfolio(state.db, state.source)
+    async with state.chat_lock:
+        return await reset_portfolio(state.db, state.source)
