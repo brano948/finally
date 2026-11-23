@@ -10,7 +10,7 @@ class TradeIn(BaseModel):
 
     ticker: str
     side: Literal["buy", "sell"]
-    quantity: float
+    quantity: float = Field(allow_inf_nan=False)
 
     @field_validator("side", mode="before")
     @classmethod

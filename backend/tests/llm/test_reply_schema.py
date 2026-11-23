@@ -67,3 +67,10 @@ def test_validating_twice_is_idempotent():
     before = copy.deepcopy(payload)
     assert LlmReply.model_validate(payload) == LlmReply.model_validate(payload)
     assert payload == before
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
+def test_non_finite_quantity_is_rejected(value):
+    text = '{"message":"x","trades":[{"ticker":"AAPL","side":"buy","quantity":' + value + "}]}"
+    with pytest.raises(ValidationError):
+        LlmReply.model_validate_json(text)
