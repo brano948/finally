@@ -118,11 +118,11 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 ### Deployment
 
 - [x] **DEPLOY-01**: A multi-stage `Containerfile`: Node 22 builds the Next.js static export; Python 3.12 slim installs from `uv.lock` and runs uvicorn with exactly one worker on port 8000
-- [ ] **DEPLOY-02**: The SQLite database persists in the named volume `finally-data` mounted at `/app/db`; data survives container stop and restart
+- [x] **DEPLOY-02**: The SQLite database persists in the named volume `finally-data` mounted at `/app/db`; data survives container stop and restart
 - [x] **DEPLOY-03**: `scripts/start_mac.sh` and `scripts/start_windows.ps1` build the image when it is absent or when `--build` / `-Build` is passed, run the container with the volume, port 8000 and `--env-file .env`, print the URL, and open a browser only with `--open` / `-Open`
-- [ ] **DEPLOY-04**: `scripts/stop_mac.sh` and `scripts/stop_windows.ps1` stop and remove the container, keep the volume, and succeed when no container is running
+- [x] **DEPLOY-04**: `scripts/stop_mac.sh` and `scripts/stop_windows.ps1` stop and remove the container, keep the volume, and succeed when no container is running
 - [x] **DEPLOY-05**: Node 22 and Python 3.12 are pinned; `uv.lock` and `package-lock.json` are committed
-- [ ] **DEPLOY-06**: On Windows, `http://localhost:8000` reaches the running container; if the Podman WSL port forward cannot be made to work, the README documents a verified workaround
+- [x] **DEPLOY-06**: On Windows, `http://localhost:8000` reaches the running container; if the Podman WSL port forward cannot be made to work, the README documents a verified workaround
 - [ ] **DEPLOY-07**: The README documents the one-command run, the Windows note, and local development (Next.js rewrite proxying `/api` to `localhost:8000`), kept concise
 
 ### Testing
@@ -232,11 +232,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LLM-04 | Phase 6 | Complete |
 | LLM-05 | Phase 6 | Complete |
 | DEPLOY-01 | Phase 7 | Complete |
-| DEPLOY-02 | Phase 7 | Pending |
+| DEPLOY-02 | Phase 7 | Complete |
 | DEPLOY-03 | Phase 7 | Complete |
-| DEPLOY-04 | Phase 7 | Pending |
+| DEPLOY-04 | Phase 7 | Complete |
 | DEPLOY-05 | Phase 7 | Complete |
-| DEPLOY-06 | Phase 7 | Pending |
+| DEPLOY-06 | Phase 7 | Complete |
 | DEPLOY-07 | Phase 7 | Pending |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 2 | Complete |
