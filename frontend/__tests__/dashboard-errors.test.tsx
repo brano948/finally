@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({
   portfolio: vi.fn(),
   history: vi.fn(),
   reset: vi.fn(),
+  addTicker: vi.fn(),
   chatHistory: vi.fn(),
 }));
 
@@ -32,6 +33,7 @@ beforeEach(() => {
   api.portfolio.mockReset().mockResolvedValue(EMPTY_PORTFOLIO);
   api.history.mockReset().mockResolvedValue([]);
   api.reset.mockReset().mockResolvedValue({});
+  api.addTicker.mockReset().mockResolvedValue({});
   api.chatHistory.mockReset().mockResolvedValue([]);
 });
 
@@ -100,4 +102,23 @@ test("a second Reset click while a reset is in flight is ignored", async () => {
   );
   clickReset();
   expect(api.reset).toHaveBeenCalledTimes(1);
+});
+
+test("a successful action after a failed reset clears the reset message", async () => {
+  await renderLoaded();
+  api.reset.mockRejectedValueOnce(new Error("down"));
+  clickReset();
+  await screen.findByText(RESET_COPY);
+  fireEvent.change(screen.getByLabelText("add ticker"), { target: { value: "PYPL" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  await waitFor(() => expect(api.addTicker).toHaveBeenCalledWith("PYPL"));
+  await waitFor(() => expect(screen.queryByText(RESET_COPY)).toBeNull());
+});
+
+test("the banner is an alert and Retry is a plain button", async () => {
+  api.watchlist.mockRejectedValueOnce(new Error("down"));
+  render(<Home />);
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toContain(LOAD_COPY);
+  expect(screen.getByRole("button", { name: "Retry" }).getAttribute("type")).toBe("button");
 });

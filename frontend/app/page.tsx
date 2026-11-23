@@ -57,6 +57,7 @@ export default function Home() {
   async function trade(ticker: string, quantity: number, side: "buy" | "sell") {
     try {
       const result = await api.trade(ticker, quantity, side);
+      setResetFailed(false);
       await refresh();
       return result;
     } catch (e) {
@@ -67,6 +68,7 @@ export default function Home() {
   async function addTicker(ticker: string): Promise<string | void> {
     try {
       await api.addTicker(ticker);
+      setResetFailed(false);
       await refresh();
     } catch (e) {
       return (e as Error).message;
@@ -76,6 +78,7 @@ export default function Home() {
   async function removeTicker(ticker: string): Promise<string | void> {
     try {
       await api.removeTicker(ticker);
+      setResetFailed(false);
       const list = await refresh();
       setSelected((current) => nextSelection(list ?? tickers.filter((t) => t !== ticker), ticker, current));
     } catch (e) {
