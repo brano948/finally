@@ -6,7 +6,10 @@ const dev = process.env.NODE_ENV === "development";
 const nextConfig: NextConfig = {
   compress: false,
   ...(dev
-    ? { rewrites: async () => [{ source: "/api/:path*", destination: `${process.env.BACKEND_URL ?? "http://localhost:8000"}/api/:path*` }] }
+    ? {
+        experimental: { proxyTimeout: 180000 },
+        rewrites: async () => [{ source: "/api/:path*", destination: `${process.env.BACKEND_URL ?? "http://localhost:8000"}/api/:path*` }],
+      }
     : { output: "export" }),
   turbopack: {
     rules: {
