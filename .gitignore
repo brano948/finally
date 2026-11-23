@@ -215,3 +215,6 @@ test/playwright-report/
 
 # Phase 2-6 code and pre-trim originals moved out of the Phase 1 tree
 prior-impl/
+
+# Node dependencies for frontend and test
+node_modules/
