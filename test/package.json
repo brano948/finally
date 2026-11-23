@@ -1,6 +1,10 @@
 {
   "name": "finally-e2e",
   "private": true,
-  "scripts": { "test": "playwright test" },
+  "scripts": {
+    "test": "playwright test",
+    "e2e:up": "node e2e-containers.mjs up",
+    "e2e:down": "node e2e-containers.mjs down"
+  },
   "devDependencies": { "@playwright/test": "^1.65.1" }
 }

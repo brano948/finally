@@ -1,9 +1,0 @@
-# App container for Playwright E2E tests (mock LLM). Run from the repo root:
-#   podman compose -f test/compose.test.yml up -d --build
-services:
-  app:
-    build: ..
-    ports:
-      - "8000:8000"
-    environment:
-      LLM_MOCK: "true"
