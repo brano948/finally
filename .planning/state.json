@@ -1,0 +1,48 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "1",
+      "name": "Backend Skeleton and Database",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "Portfolio, Trading and Snapshots",
+      "status": "complete"
+    },
+    {
+      "number": "3",
+      "name": "Watchlist and Reset",
+      "status": "complete"
+    },
+    {
+      "number": "4",
+      "name": "Live Price Stream",
+      "status": "complete"
+    },
+    {
+      "number": "5",
+      "name": "Trading Terminal Frontend",
+      "status": "pending"
+    },
+    {
+      "number": "6",
+      "name": "AI Chat",
+      "status": "pending"
+    },
+    {
+      "number": "7",
+      "name": "Container, Scripts and E2E",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 5)",
+    "reason": "Phase 5 of 7 — needs a plan"
+  },
+  "updated_at": "2026-11-20T05:59:06.545Z"
+}

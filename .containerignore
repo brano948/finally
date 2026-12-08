@@ -1,0 +1,16 @@
+.git
+.env
+.claude
+.planning
+**/node_modules
+**/__pycache__
+**/.venv
+frontend/out
+frontend/.next
+test
+db
+NUL
+prior-impl
+.gsd
+.ruff_cache
+**/.pytest_cache

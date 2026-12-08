@@ -1,0 +1,59 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-11-20T20:41:02.092Z",
+  "phase": "5",
+  "phase_name": "Trading Terminal Frontend",
+  "phase_dir": ".planning/phases/05-trading-terminal-frontend",
+  "plan": 5,
+  "task": 0,
+  "total_tasks": 8,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 1, "name": "05-01-PLAN.md written (wave 1, TEST-03 UI-12)", "status": "done", "commit": "uncommitted"},
+    {"id": 2, "name": "05-02-PLAN.md written (wave 1, UI-01)", "status": "done", "commit": "uncommitted"},
+    {"id": 3, "name": "05-03-PLAN.md written (wave 2)", "status": "done", "commit": "uncommitted"},
+    {"id": 4, "name": "05-04-PLAN.md written (wave 3)", "status": "done", "commit": "uncommitted"},
+    {"id": 5, "name": "05-05-PLAN.md written (wave 4, UI-02 UI-09 UI-10 UI-11)", "status": "done", "commit": "uncommitted"}
+  ],
+  "remaining_tasks": [
+    {"id": 6, "name": "05-06-PLAN.md Heatmap and PnlChart (UI-06, UI-07)", "status": "not_started"},
+    {"id": 7, "name": "05-07-PLAN.md PositionsTable and MainChart (UI-05, UI-08)", "status": "not_started"},
+    {"id": 8, "name": "05-08-PLAN.md layout, responsive, build, final gates (UI-12)", "status": "not_started"},
+    {"id": 9, "name": "Validate all 8 plans (frontmatter.validate, verify.plan-structure), source audit, scoped ROADMAP.md edit, commit by explicit paths", "status": "not_started"}
+  ],
+  "blockers": [
+    {"description": "Unverified: whether any other planner agent is still writing plan files. Observed at 20:41Z: 05-06, 05-07 and 05-08 do not exist on disk, and 05-05-PLAN.md was written by another actor (the coordinator reported it) and not by this planner session. This session modified no plan file after pausing.", "type": "technical", "workaround": "Before writing 05-06 to 05-08, list the phase directory again and re-read 05-05; if any of the three exist, do not overwrite them"}
+  ],
+  "async_jobs": [],
+  "human_actions_pending": [],
+  "decisions": [
+    {"decision": "SPA fallback is a 404 handler (mount_frontend), no catch-all route", "rationale": "keeps /api 404s intact", "phase": "5"},
+    {"decision": "Adopt and adapt the frontend scaffold; no new npm packages", "rationale": "keep scope small", "phase": "5"},
+    {"decision": "Do not use model=opus for agent spawns on this gateway", "rationale": "claude-opus-5-5 failed with E003 Model not available", "phase": "5"}
+  ],
+  "uncommitted_files": [
+    " M .planning/STATE.md",
+    " M README.md",
+    " M planning/PLAN.md",
+    " M planning/archive/MARKET_DATA_REVIEW.md",
+    "?? .containerignore",
+    "?? .planning/phases/05-trading-terminal-frontend/.edge-coverage.json",
+    "?? .planning/phases/05-trading-terminal-frontend/05-01-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-02-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-03-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-04-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-05-PLAN.md",
+    "?? .planning/phases/05-trading-terminal-frontend/05-PATTERNS.md",
+    "?? Containerfile",
+    "?? NUL (do not stage)",
+    "?? db/",
+    "?? frontend/",
+    "?? scripts/",
+    "?? test/compose.test.yml",
+    "?? test/e2e/",
+    "?? test/package.json",
+    "?? test/playwright.config.ts"
+  ],
+  "next_action": "Re-list the phase directory; if 05-06..05-08 are still absent, write them in the 05-04/05-05 house style (tracer first, no fenced code in action, fails_when siblings, T-05-11 onward plus T-05-SC), then validate all eight, scoped ROADMAP edit, commit by explicit paths with Co-Authored-By trailer.",
+  "context_notes": "I am the gsd-planner for Phase 5. Plan files use CRLF. Never read .env files, never git add -A, never stage NUL, leave .edge-coverage.json in place. UI-06 edge item stays unresolved and is flagged. Final handoff must end with ## PLANNING COMPLETE. Verified at 001df91: 05-03 and 05-04 each contain exactly one closing output tag (the duplicate seen in the Read display is an artifact). 05-05 already owns formatQty and tradeMessage in frontend/lib/format.ts, min-h-11 touch targets (2 uses) and an lg: class (1 use), so 05-07 must reuse formatQty and 05-08 must not re-own those controls. HEAD baselines for 05-06..05-08 gates (grep -cF on the untracked scaffold): Heatmap.tsx 'function pnlFill' 1, 'width > 50' 1, 'No positions yet' 1, 'isAnimationActive' 1; PnlChart.tsx 'ifOverflow' 0, 'Start $10,000' 0, 'dot={false}' 1, 'No history yet' 0; PositionsTable.tsx 'sticky' 0, 'whitespace-nowrap' 0, 'scope=\"col\"' 0, 'pos-' 1; MainChart.tsx 'Waiting for prices' 0, 'width={55}' 1, 'Select a ticker' 0; types.ts 'pnl_percent' 1; layout.tsx 'overflow-hidden' 1; next.config.ts 'compress' 0; Panel.tsx 'px-3' 1; format.ts 'signedMoney' 0; page.tsx 'grid-cols-[minmax(320px,380px)_1fr]' 0; Watchlist.tsx 'min-h-11' 0. cd frontend && npx tsc --noEmit exits 0. Re-measure after 05-05 lands, since it edits page.tsx and format.ts."
+}
