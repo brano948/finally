@@ -105,7 +105,7 @@ last_mapped_at: 2026-11-18
 
 - `backend/app/main.py:app` - uvicorn target (`app.main:app`); lifespan inits DB, starts source and snapshot task.
 - `frontend/app/page.tsx` - single page.
-- `Containerfile`, `scripts/start_*`, `test/compose.test.yml` - deployment/E2E.
+- `Containerfile`, `scripts/start_*`, `test/e2e-containers.mjs` - deployment/E2E.
 
 ## Architectural Constraints
 

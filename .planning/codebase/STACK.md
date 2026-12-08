@@ -72,7 +72,7 @@ last_mapped_at: 2026-11-18
 ## Platform Requirements
 
 **Development:**
-- uv + Python 3.12+, Node 22, Podman (for container and `test/compose.test.yml`)
+- uv + Python 3.12+, Node 22, Podman (for the container and the E2E containers)
 - Run backend locally with `uv run`; frontend with `npm run dev` (proxy to port 8000)
 
 **Production:**

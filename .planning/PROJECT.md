@@ -30,7 +30,7 @@ Rebuilt from scratch per `planning/PLAN.md`. That document is the authoritative 
 - [ ] Frontend (Next.js static export, TypeScript, Tailwind dark theme, Recharts): header (live total, cash, connection dot), watchlist with flash and sparklines, main chart, heatmap, P&L chart, positions table, trade bar, collapsible AI chat panel, reset
 - [ ] FastAPI serves the static export with an `index.html` fallback
 - [ ] Multi-stage Containerfile (Node 22 to Python 3.12, one uvicorn worker), named volume, start/stop scripts for Mac/Linux and Windows
-- [ ] Tests: backend unit tests (portfolio, LLM parsing, routes), minimal frontend tests, and Playwright E2E against `test/compose.test.yml` with `LLM_MOCK=true`
+- [ ] Tests: backend unit tests (portfolio, LLM parsing, routes), minimal frontend tests, and Playwright E2E against containers started by `test/e2e-containers.mjs` (mock LLM)
 
 ### Out of Scope
 

@@ -56,7 +56,7 @@ last_mapped_at: 2026-11-18
 **CI Pipeline:**
 - GitHub Actions in `.github/workflows/`: `claude.yml` (`@claude` mentions) and `claude-code-review.yml` (PR review) using `anthropics/claude-code-action@v1`; secrets `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`
 - No build or test workflow detected
-- E2E: `test/compose.test.yml` starts the app with `LLM_MOCK=true` via `podman compose`; Playwright runs from the host
+- E2E: `test/e2e-containers.mjs` builds the image and starts two containers with plain `podman run` (mock LLM on 8001, no token on 8002); Playwright runs from the host
 
 ## Environment Configuration
 

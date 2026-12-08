@@ -10,7 +10,7 @@ This is the capstone project for an agentic AI coding course. It is built entire
 
 ### First Launch
 
-The user runs a single Docker command (or a provided start script) and opens `http://localhost:8000` (the start scripts can open the browser via an optional flag). No login, no signup. They immediately see:
+The user runs a single Podman command (or a provided start script) and opens `http://localhost:8000` (the start scripts can open the browser via an optional flag). No login, no signup. They immediately see:
 
 - A watchlist of 10 default tickers with live-updating prices in a grid
 - $10,000 in virtual cash
@@ -48,7 +48,7 @@ The user runs a single Docker command (or a provided start script) and opens `ht
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  Docker Container (port 8000)                   │
+│  Podman Container (port 8000)                   │
 │                                                 │
 │  FastAPI (Python/uv)                            │
 │  ├── /api/*          REST endpoints             │
@@ -75,7 +75,7 @@ The user runs a single Docker command (or a provided start script) and opens `ht
 | SSE over WebSockets | One-way push is all we need; simpler, no bidirectional complexity, universal browser support |
 | Static Next.js export | Single origin, no CORS issues, one port, one container, simple deployment |
 | SQLite over Postgres | No auth = no multi-user = no need for a database server; self-contained, zero config |
-| Single Docker container | Students run one command; no docker-compose for production, no service orchestration |
+| Single Podman container | Students run one command; no compose file for production, no service orchestration |
 | uv for Python | Fast, modern Python project management; reproducible lockfile; what students should learn |
 | Market orders only | Eliminates order book, limit order logic, partial fills — dramatically simpler portfolio math |
 
@@ -92,14 +92,14 @@ finally/
 │   ├── PLAN.md               # This document
 │   └── ...                   # Additional agent reference docs
 ├── scripts/
-│   ├── start_mac.sh          # Thin wrapper: docker build/run (macOS/Linux)
-│   ├── stop_mac.sh           # Thin wrapper: docker stop/rm (macOS/Linux)
-│   ├── start_windows.ps1     # Thin wrapper: docker build/run (Windows PowerShell)
-│   └── stop_windows.ps1      # Thin wrapper: docker stop/rm (Windows PowerShell)
-├── test/                     # Playwright E2E tests (run from the host) + docker-compose.test.yml (app container only)
-├── db/                       # Local non-Docker runs only (SQLite file lives here); Docker uses a named volume
+│   ├── start_mac.sh          # Thin wrapper: podman build/run (macOS/Linux)
+│   ├── stop_mac.sh           # Thin wrapper: podman stop/rm (macOS/Linux)
+│   ├── start_windows.ps1     # Thin wrapper: podman build/run (Windows PowerShell)
+│   └── stop_windows.ps1      # Thin wrapper: podman stop/rm (Windows PowerShell)
+├── test/                     # Playwright E2E tests (run from the host) + e2e-containers.mjs (starts the app containers with plain `podman run`)
+├── db/                       # Local non-container runs only (SQLite file lives here); Podman uses a named volume
 │   └── .gitkeep              # Directory exists in repo; finally.db is gitignored
-├── Dockerfile                # Multi-stage build (Node → Python)
+├── Containerfile             # Multi-stage build (Node → Python), built with Podman
 ├── .env                      # Environment variables (gitignored, .env.example committed)
 └── .gitignore
 ```
@@ -109,10 +109,10 @@ finally/
 - **`frontend/`** is a self-contained Next.js project. It knows nothing about Python. It talks to the backend via `/api/*` endpoints and `/api/stream/*` SSE endpoints. Internal structure is up to the Frontend Engineer agent.
 - **`backend/`** is a self-contained uv project with its own `pyproject.toml`. It owns all server logic including database initialization, schema, seed data, API routes, SSE streaming, market data, and LLM integration. Internal structure is up to the Backend/Market Data agents.
 - **`backend/db/`** contains schema SQL definitions and seed logic. The backend initializes the database at startup, in the FastAPI lifespan handler — creating tables and seeding default data if the SQLite file doesn't exist or is empty.
-- **`db/`** at the top level is where the SQLite file (`db/finally.db`) lives for local non-Docker runs. In Docker, `/app/db` is a named volume (`finally-data`), so data persists across container restarts.
+- **`db/`** at the top level is where the SQLite file (`db/finally.db`) lives for local non-container runs. In Podman, `/app/db` is a named volume (`finally-data`), so data persists across container restarts.
 - **`planning/`** contains project-wide documentation, including this plan. All agents reference files here as the shared contract.
-- **`test/`** contains Playwright E2E tests, which run from the host against the app container, and `docker-compose.test.yml`, which starts that container with `LLM_MOCK=true`. Unit tests live within `frontend/` and `backend/` respectively, following each framework's conventions.
-- **`scripts/`** contains start/stop scripts that wrap Docker commands.
+- **`test/`** contains Playwright E2E tests, which run from the host against the app container, and `e2e-containers.mjs`, which builds the image and starts the app containers (one with `LLM_MOCK=true`, one without a token for the missing-token test). Unit tests live within `frontend/` and `backend/` respectively, following each framework's conventions.
+- **`scripts/`** contains start/stop scripts that wrap Podman commands.
 
 ---
 
@@ -137,7 +137,7 @@ LLM_MOCK=false
 - If `MASSIVE_API_KEY` is set and non-empty → backend uses Massive REST API for market data
 - If `MASSIVE_API_KEY` is absent or empty → backend uses the built-in market simulator
 - If `LLM_MOCK=true` → backend returns deterministic mock LLM responses (for E2E tests)
-- In Docker, the start scripts pass env vars with `--env-file`; the `.env` file is not inside the container. The backend reads `.env` from the project root only for local runs
+- In Podman, the start scripts pass env vars with `--env-file`; the `.env` file is not inside the container. The backend reads `.env` from the project root only for local runs
 - If the `ANTHROPIC_*` variables are missing (and `LLM_MOCK` is not `true`), the app still starts; only `/api/chat` fails, and the chat panel shows a clear error saying the token is missing
 
 ---
@@ -194,7 +194,7 @@ The backend checks for the SQLite database in the FastAPI lifespan handler at st
 
 - No separate migration step
 - No manual database setup
-- Fresh Docker volumes start with a clean, seeded database automatically
+- Fresh Podman volumes start with a clean, seeded database automatically
 
 ### Schema
 
@@ -288,7 +288,7 @@ Total value is `cash + sum(quantity * current_price)`. The P&L chart baseline is
 ### System
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/health` | Health check (for Docker/deployment) |
+| GET | `/api/health` | Health check (for Podman/deployment) |
 
 ### Trade Rules
 
@@ -405,9 +405,9 @@ The frontend is a single-page application with a dense, terminal-inspired layout
 
 ---
 
-## 11. Docker & Deployment
+## 11. Podman & Deployment
 
-### Multi-Stage Dockerfile
+### Multi-Stage Containerfile
 
 ```
 Stage 1: Node 22 slim (current LTS; Node 20 is end of life)
@@ -427,20 +427,20 @@ FastAPI serves the static frontend files and all API routes on port 8000. Unknow
 
 Node 22 and Python 3.12 are pinned, and both `uv.lock` and `package-lock.json` are committed.
 
-### Docker Volume
+### Podman Volume
 
-The SQLite database persists via a named Docker volume:
+The SQLite database persists via a named Podman volume:
 
 ```bash
-docker run -v finally-data:/app/db -p 8000:8000 --env-file .env finally
+podman run -v finally-data:/app/db -p 8000:8000 --env-file .env finally
 ```
 
-The backend writes `finally.db` to `/app/db` in the container. The top-level `db/` directory is only used for local non-Docker runs.
+The backend writes `finally.db` to `/app/db` in the container. The top-level `db/` directory is only used for local non-container runs.
 
 ### Start/Stop Scripts
 
 **`scripts/start_mac.sh`** (macOS/Linux):
-- Builds the Docker image if not already built (or if `--build` flag passed)
+- Builds the Podman image if not already built (or if `--build` flag passed)
 - Runs the container with the named volume, port mapping, and `--env-file .env`
 - Prints the URL to access the app
 - Opens the browser only when the optional `--open` flag is passed
@@ -451,7 +451,7 @@ The backend writes `finally.db` to `/app/db` in the container. The top-level `db
 
 **`scripts/start_windows.ps1`** / **`scripts/stop_windows.ps1`**: PowerShell equivalents for Windows, with the same `--build` and `--open` flags (PowerShell: `-Build`, `-Open`).
 
-All scripts are thin wrappers around `docker build/run/stop/rm` and should be idempotent — safe to run multiple times. There is no root `docker-compose.yml`.
+All scripts are thin wrappers around `podman build/run/stop/rm` and should be idempotent — safe to run multiple times. There is no root compose file.
 
 ---
 
@@ -465,7 +465,7 @@ Small increments; each is validated before the next starts. Market data is alrea
 4. SSE endpoint `/api/stream/prices` wired to the existing price cache
 5. Frontend static shell served by FastAPI (header, watchlist), then chart, heatmap, P&L chart, positions table and trade bar, one at a time
 6. Chat: mock mode first, then the real LLM path
-7. Dockerfile, start/stop scripts, Playwright E2E tests
+7. Containerfile, start/stop scripts, Playwright E2E tests
 
 ---
 
@@ -485,7 +485,7 @@ Small increments; each is validated before the next starts. Market data is alrea
 
 ### E2E Tests (in `test/`)
 
-**Infrastructure**: A `docker-compose.test.yml` in `test/` that starts the app container. Playwright runs from the host against it, which keeps browser dependencies out of the production image and avoids a second image.
+**Infrastructure**: `test/e2e-containers.mjs` (`npm run e2e:up` / `e2e:down`) builds the app image and starts the app containers with plain `podman run`. Playwright runs from the host against them, which keeps browser dependencies out of the production image.
 
 **Environment**: Tests run with `LLM_MOCK=true` by default for speed and determinism.
 

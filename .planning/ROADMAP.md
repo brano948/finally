@@ -162,7 +162,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Running `scripts/start_mac.sh` or `scripts/start_windows.ps1` builds the image when absent (or with `--build` / `-Build`), starts the container with the `finally-data` volume, port 8000 and `--env-file .env`, prints the URL, and opens a browser only with `--open` / `-Open`; running it twice is safe, and on Windows `http://localhost:8000` works or the README documents a verified workaround
   2. After a trade, stopping with the stop script (which succeeds even when nothing is running) and starting again shows the same cash and positions, because the volume survives; the image uses pinned Node 22 and Python 3.12 with committed `uv.lock` and `package-lock.json`, and runs one uvicorn worker
-  3. Playwright run from the host against `test/compose.test.yml` with `LLM_MOCK=true` passes: fresh start (ten tickers streaming, $10,000), watchlist add and remove, buy and sell with heatmap and P&L chart updates
+  3. Playwright run from the host against the containers started by `test/e2e-containers.mjs` with `LLM_MOCK=true` passes: fresh start (ten tickers streaming, $10,000), watchlist add and remove, buy and sell with heatmap and P&L chart updates
   4. The same suite passes for removing a held ticker (price keeps streaming), portfolio reset, mocked chat with the trade shown inline, SSE reconnection after a dropped connection, and the missing-token case (chat error shown, rest of the app works)
   5. The README is concise and covers the one-command run, the Windows note, and local development with the Next.js `/api` rewrite to `localhost:8000`
 **Plans**: 5/5 plans executed

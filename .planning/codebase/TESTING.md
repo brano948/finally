@@ -23,8 +23,9 @@ cd backend && uv run pytest                      # all backend tests
 cd backend && uv run pytest --cov=app            # coverage
 cd backend && uv run ruff check .                # lint
 cd frontend && npm test                          # vitest run
-cd test && npx playwright test                   # E2E (app must be running)
-podman compose -f test/compose.test.yml up -d --build   # app container with LLM_MOCK=true
+cd test && npm run e2e:up                        # build image, start mock (8001) and no-key (8002) containers
+cd test && npx playwright test                   # E2E against both containers
+cd test && npm run e2e:down                      # remove the containers
 ```
 
 ## Test File Organization

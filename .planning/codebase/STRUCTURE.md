@@ -28,7 +28,7 @@ finally/
 │   ├── components/          # Header, Watchlist, Sparkline, MainChart, Heatmap, PnlChart, PositionsTable, TradeBar, ChatPanel, Panel
 │   ├── lib/                 # api.ts, usePrices.ts, types.ts, format.ts
 │   └── __tests__/           # vitest
-├── test/                    # Playwright e2e (e2e/app.spec.ts), compose.test.yml
+├── test/                    # Playwright e2e (e2e/app.spec.ts), e2e-containers.mjs
 ├── scripts/                 # start/stop for mac (.sh) and windows (.ps1)
 ├── db/                      # local SQLite file (gitignored)
 ├── planning/                # PLAN.md and agent docs

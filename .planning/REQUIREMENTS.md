@@ -131,7 +131,7 @@ Requirements for the FinAlly build. Each maps to exactly one roadmap phase. Sour
 - [x] **TEST-02**: Portfolio unit tests cover buy and sell math, weighted average cost, full and partial sells, oversell, insufficient cash, and sell at a loss
 - [x] **TEST-03**: Frontend tests cover the price-flash trigger on a price change and the portfolio calculations (heatmap percentages and totals)
 - [x] **TEST-04**: Backend tests cover LLM reply parsing for valid schema shapes and malformed responses, and trade validation within the chat flow
-- [x] **TEST-05**: Playwright E2E, run from the host against the container started by `test/compose.test.yml` with `LLM_MOCK=true`, checks fresh start: ten default tickers stream and cash shows $10,000
+- [x] **TEST-05**: Playwright E2E, run from the host against the container started by `test/e2e-containers.mjs` with `LLM_MOCK=true`, checks fresh start: ten default tickers stream and cash shows $10,000
 - [x] **TEST-06**: E2E checks that adding and removing a watchlist ticker works, and that a buy and a sell update cash, positions, heatmap and P&L chart
 - [x] **TEST-07**: E2E checks that removing a watchlist ticker that holds a position keeps its price streaming, and that reset restores $10,000, empty positions and the default watchlist
 - [x] **TEST-08**: E2E checks mocked chat: a message gets a response and the trade execution appears inline
