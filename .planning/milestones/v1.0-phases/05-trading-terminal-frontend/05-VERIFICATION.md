@@ -77,6 +77,10 @@ human_verification:
   - test: "Dev server (npm run dev) with the /api rewrite and compress:false"
     expected: "SSE events arrive unbuffered through the rewrite"
     why_human: "No dev server was run in plan 08"
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-08
+  status: human_needed
 ---
 
 # Phase 5: Trading Terminal Frontend Verification Report

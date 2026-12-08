@@ -50,6 +50,10 @@ human_verification:
   - test: "Reply taking more than 30s through the dev proxy"
     expected: "Reply is delivered"
     why_human: "Needs slow gateway and dev server"
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-08
+  status: human_needed
 ---
 
 # Phase 6: AI Chat Verification Report

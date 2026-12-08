@@ -41,6 +41,10 @@ behavior_unverified_items:
     expected: "All pass on repeat runs. The SSE test depends on a transient 'disconnected' state (usePrices flips back after about 110 ms) and the held-ticker test on a displayed price changing within 15 s (review IN-06), so both are timing-sensitive."
     why_human: "Runtime behaviour. The assertions exist and match real test ids, but whether they pass repeatedly is only visible by running them."
 re_verification: null
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-08
+  status: human_needed
 ---
 
 # Phase 7: Container, Scripts and E2E Verification Report

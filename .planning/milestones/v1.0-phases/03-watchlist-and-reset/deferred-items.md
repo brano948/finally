@@ -7,3 +7,4 @@
 - Symptom: `latest["total_value"]` (from `ORDER BY recorded_at DESC LIMIT 1`) is an earlier snapshot value (obtained 10200.0) instead of the final trade's snapshot.
 - Hypothesis, not proven: consecutive snapshots in one test can share an identical `recorded_at` string (coarse Windows clock), so the DESC ordering is a tie and SQLite returns an arbitrary row. A fix would add a `rowid DESC` tiebreak to the query in the test, or to the history read in the service if it shares the ordering.
 - Not fixed here: out of scope for 03-02 (scope boundary). Needs its own root-cause proof first.
+  status: acknowledged
