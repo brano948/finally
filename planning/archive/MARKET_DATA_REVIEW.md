@@ -79,7 +79,7 @@ ValueError: Unable to determine which files to ship inside the wheel
 packages = ["app"]
 ```
 
-This will block Docker builds and any fresh `uv sync` until fixed.
+This will block container builds and any fresh `uv sync` until fixed.
 
 ### 3.2 Massive Test Fragility (Severity: Medium)
 
@@ -160,7 +160,7 @@ Five lint warnings from `ruff`:
 The market data backend is solid and well-structured. The GBM simulator, price cache, abstract interface, factory pattern, and SSE streaming all work correctly and follow good practices. The architecture will integrate cleanly with the rest of the application.
 
 **Must fix before proceeding:**
-1. Add `[tool.hatch.build.targets.wheel] packages = ["app"]` to `pyproject.toml` — without this, `uv sync` and Docker builds fail.
+1. Add `[tool.hatch.build.targets.wheel] packages = ["app"]` to `pyproject.toml` — without this, `uv sync` and container builds fail.
 
 **Should fix:**
 2. Make the Massive tests resilient to the `massive` package being absent (use `create=True` on patches, or restructure mocks).
